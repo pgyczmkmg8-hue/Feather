@@ -14,6 +14,13 @@
       "tintColor": "848ef9",
       "versions": [
         {
+          "version": "3.0.1",
+          "date": "2026-11-30T17:40:21Z",
+          "size": 31337140,
+          "downloadURL": "https://github.com/pgyczmkmg8-hue/Feather/releases/download/custom-3.0.1/Feather.ipa",
+          "localizedDescription": "- fix(Decrypt): keep a heartbeat alive while pulling the result over lockdown\n- chore: update repo for v3.0\n- fix(Catalyst): build without App Store support on Mac\n- chore: bump IDeviceKitten\n- fix(AppStore): split the sign-in send loop so Xcode 27 can compile it\n- chore: bump version to 3.0\n- fix(Install): translate the open button after install\n- feat(SAPAssets): show downloading on the button while assets download\n- fix(Remote): say goodbye instead of crashing when Feather closes to update itself\n- feat(Remote): install from the CLI while Feather is in the background with Fully Local\n- chore: ignore built ipa files\n- feat(Backup): encrypt backups with a password and pick which accounts to include\n- fix(Localization): smooth out awkward Korean wording\n- feat(Localization): translate the new strings into Korean\n- ci: build with Xcode 27.2\n- chore(Settings): refresh icons and wording\n- feat(Backup): back up and restore Feather, and group the advanced settings\n- feat(Library): inspect what an app contains and check it before signing\n- feat(Pairing): make a pairing file on the device itself, without a computer\n- feat(Decrypt): decrypt FairPlay apps on device with a helper app\n- chore: bump IDeviceKitten\n- feat(AppStore): sign in with an Apple ID and download apps from the App Store\n- feat(GitHub): add GitHub repositories as sources, with releases and updates\n- fix(Sources): size the Get button like the App Store's\n- feat(Appearance): choose the tab bar tabs, the start tab and the icon style\n- feat(Appearance): add AltStore and Cornflower tint colors\n- feat(Onboarding): welcome new users and ask about notifications\n- feat(Widget): show versions and recent apps in the updates widget\n- feat(Update): notify about updates and source news, with an option to hide app updates\n- fix(Update): clean up Feather's copies after any self-update\n- feat(Certificates): confirm before deleting a certificate\n- feat(Library): select all, empty states and pull to check for updates\n- fix(Signing): fill the progress bar before the sheet closes\n- feat(Signing): add icons to the modify and properties rows\n- feat(Signing): add keychain isolation, app group and Apple Watch app removal\n- fix(Signing): make read-only files writable before zsign\n- fix(Widget): keep the progress ring inside its frame\n- fix(Audio): stop interrupting other apps' audio\n- fix(Tweaks): read .deb archives without loading them whole and reject unsafe paths\n- fix(Install): stream the payload in chunks and follow the install until it ends\n- chore: bump IDeviceKitten\n- fix(Signing): embed the provisioning profile unless removal is requested\n- fix(Zsign): expand wildcard application-identifier so the Files picker works\n- fix(cli): wait for the signing screen to close again\n- fix(Signing): report progress before zsign starts\n- feat(cli): add bench command\n- perf(Signing): skip thin binaries in the arm64e fixup\n- perf(cli): only wait for the signing screen before installing\n- perf(Signing): clone the app and time each step\n- feat(cli): read feather and zsign logs over the remote api\n- feat(install): export logs and trace installs\n- fix(idevice): stream package to afc in chunks\n- perf: extract and archive ipas with zsign\n- chore: sync Package.resolved with SwiftPM"
+        },
+        {
           "version": "2.9.4.24",
           "date": "2026-11-24T04:11:14Z",
           "size": 29451153,
@@ -189,10 +196,10 @@
         "https://github.com/khcrysalis/Feather/blob/v1.x/Images/Sign.png?raw=true",
         "https://github.com/khcrysalis/Feather/blob/v1.x/Images/Store.png?raw=true"
       ],
-      "version": "2.9.4.24",
-      "versionDate": "2026-11-24T04:11:14Z",
-      "size": 29451153,
-      "downloadURL": "https://github.com/pgyczmkmg8-hue/Feather/releases/download/custom-2.9.4.24/Feather.ipa"
+      "version": "3.0.1",
+      "versionDate": "2026-11-30T17:40:21Z",
+      "size": 31337140,
+      "downloadURL": "https://github.com/pgyczmkmg8-hue/Feather/releases/download/custom-3.0.1/Feather.ipa"
     }
   ],
   "news": []
