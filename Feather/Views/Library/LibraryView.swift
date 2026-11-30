@@ -11,22 +11,26 @@ import NimbleViews
 
 // MARK: - View
 struct LibraryView: View {
+	@Environment(\.horizontalSizeClass) private var horizontalSizeClass
 	@StateObject var downloadManager = DownloadManager.shared
 	@StateObject var updateManager = UpdateManager.shared
-	
+	@AppStorage(UpdateManager.showAvailableUpdatesKey) private var _showAvailableUpdates: Bool = true
+
 	@State private var _selectedInfoAppPresenting: AnyApp?
 	@State private var _selectedSigningAppPresenting: AnyApp?
 	@State private var _selectedInstallAppPresenting: AnyApp?
+	@State private var _selectedDecryptAppPresenting: AnyApp?
 	@State private var _isImportingPresenting = false
 	@State private var _isDownloadingPresenting = false
+	@State private var _isGitHubPresenting = false
 	@State private var _alertDownloadString: String = "" // for _isDownloadingPresenting
-	@State private var _updateCheckRotation = 0.0
-	@State private var _isUpdateCheckCompleteVisible = false
 	@State private var _pendingSignUpdateUUIDs: [String] = []
 	@State private var _pendingFeatherUpdateUUID: String?
 
 	// MARK: Selection State
 	@State private var _selectedAppUUIDs: Set<String> = []
+	@State private var _updateCheckRotation = 0.0
+	@State private var _isUpdateCheckCompleteVisible = false
 	@State private var _editMode: EditMode = .inactive
 	
 	@State private var _searchText = ""
@@ -75,24 +79,31 @@ struct LibraryView: View {
 	
 	// MARK: Body
 	var body: some View {
+		_dialogs(_content)
+	}
+
+	private var _content: some View {
 		NBNavigationView(.localized("Library")) {
-			NBListAdaptable {
+			_adaptableList {
 				if
 					_updateCount > 0,
 					_searchText.isEmpty,
-					_selectedScope == .all
+					_selectedScope == .all,
+					!_editMode.isEditing
 				{
 					Section {
 						if let featherUpdate = updateManager.featherUpdate {
 							LibraryUpdateCellView(featherUpdate: featherUpdate)
 						}
 
-						ForEach(_pendingUpdates) { update in
-							LibraryUpdateCellView(update: update, app: _app(for: update))
+						if _showAvailableUpdates {
+							ForEach(_pendingUpdates) { update in
+								LibraryUpdateCellView(update: update, app: _app(for: update))
+							}
 						}
 					} header: {
 						HStack(alignment: .center, spacing: 4) {
-							Text(.localized("Available Updates"))
+							Text(_showAvailableUpdates ? .localized("Available Updates") : .localized("Feather Update Available"))
 								.fontWeight(.bold)
 								.font(.title2)
 								.foregroundStyle(.primary)
@@ -129,13 +140,16 @@ struct LibraryView: View {
 								selectedInfoAppPresenting: $_selectedInfoAppPresenting,
 								selectedSigningAppPresenting: $_selectedSigningAppPresenting,
 								selectedInstallAppPresenting: $_selectedInstallAppPresenting,
+								selectedDecryptAppPresenting: $_selectedDecryptAppPresenting,
 								selectedAppUUIDs: $_selectedAppUUIDs
 							)
 							.compatMatchedTransitionSource(id: app.uuid ?? "", ns: _namespace)
+							.tag(app.uuid ?? "")
+							.compatSelectionDisabled(!_editMode.isEditing)
 						}
 					}
 				}
-				
+
 				if
 					!_filteredImportedApps.isEmpty,
 					_selectedScope == .all || _selectedScope == .imported
@@ -152,9 +166,12 @@ struct LibraryView: View {
 								selectedInfoAppPresenting: $_selectedInfoAppPresenting,
 								selectedSigningAppPresenting: $_selectedSigningAppPresenting,
 								selectedInstallAppPresenting: $_selectedInstallAppPresenting,
+								selectedDecryptAppPresenting: $_selectedDecryptAppPresenting,
 								selectedAppUUIDs: $_selectedAppUUIDs
 							)
 							.compatMatchedTransitionSource(id: app.uuid ?? "", ns: _namespace)
+							.tag(app.uuid ?? "")
+							.compatSelectionDisabled(!_editMode.isEditing)
 						}
 					}
 				}
@@ -167,37 +184,42 @@ struct LibraryView: View {
 			}
 			.scrollDismissesKeyboard(.interactively)
 			.overlay {
-				if
-					_filteredSignedApps.isEmpty,
-					_filteredImportedApps.isEmpty
-				{
-					if #available(iOS 17, *) {
-						ContentUnavailableView {
-							Label(.localized("No Apps"), systemImage: "questionmark.app.fill")
-						} description: {
-							Text(.localized("Get started by importing your first IPA file."))
-						} actions: {
-							Menu {
-								_importActions()
-							} label: {
-								NBButton(.localized("Import"), style: .text)
-							}
-						}
-					}
-				}
+				_emptyState()
+			}
+			.refreshable {
+				await _checkForUpdates()
 			}
 			.toolbar {
-				ToolbarItem(placement: .topBarLeading) {
-					EditButton()
+				if !_hasNoApps || _editMode.isEditing {
+					ToolbarItem(placement: .topBarLeading) {
+						EditButton()
+					}
 				}
-				
+
 				if _editMode.isEditing {
-					NBToolbarButton(
-						.localized("Delete"),
-						systemImage: "trash",
-						isDisabled: _selectedAppUUIDs.isEmpty
-					) {
-						_bulkDeleteSelectedApps()
+					ToolbarItem(placement: .topBarLeading) {
+						Button(_isAllSelected ? .localized("Deselect All") : .localized("Select All")) {
+							_toggleSelectAll()
+						}
+						.disabled(_selectableUUIDs.isEmpty)
+					}
+					ToolbarItem(placement: .topBarTrailing) {
+						Menu {
+							Section(.localized("This action cannot be undone.")) {
+								Button(role: .destructive) {
+									_bulkDeleteSelectedApps()
+								} label: {
+									Label(
+										String.localized("Delete %lld Apps", arguments: _selectedAppUUIDs.count),
+										systemImage: "trash"
+									)
+								}
+							}
+						} label: {
+							Image(systemName: "trash")
+						}
+						.disabled(_selectedAppUUIDs.isEmpty)
+						.accessibilityLabel(Text(.localized("Delete")))
 					}
 				} else {
 					ToolbarItem(placement: .topBarTrailing) {
@@ -247,6 +269,12 @@ struct LibraryView: View {
 				SigningView(app: app.base, signAndInstall: app.signAndInstall, remoteSigning: app.remoteSigning)
 					.compatNavigationTransition(id: app.base.uuid ?? "", ns: _namespace)
 			}
+			.sheet(item: $_selectedDecryptAppPresenting) { app in
+				DecryptView(app: app.base)
+			}
+			.sheet(isPresented: $_isGitHubPresenting) {
+				GitHubImportView()
+			}
 			.sheet(isPresented: $_isImportingPresenting) {
 				FileImporterRepresentableView(
 					allowedContentTypes:  [.ipa, .tipa],
@@ -263,18 +291,6 @@ struct LibraryView: View {
 					}
 				)
 				.ignoresSafeArea()
-			}
-			.alert(.localized("Import from URL"), isPresented: $_isDownloadingPresenting) {
-				TextField(.localized("URL"), text: $_alertDownloadString)
-					.textInputAutocapitalization(.never)
-				Button(.localized("Cancel"), role: .cancel) {
-					_alertDownloadString = ""
-				}
-				Button(.localized("OK")) {
-					if let url = URL(string: _alertDownloadString) {
-						_ = downloadManager.startDownload(from: url, id: "FeatherManualDownload_\(UUID().uuidString)")
-					}
-				}
 			}
 			.onReceive(NotificationCenter.default.publisher(for: Notification.Name("Feather.installApp"))) { notification in
 				// the remote CLI names the app it wants, signing just asks for the one it made
@@ -317,13 +333,13 @@ struct LibraryView: View {
 			.onChange(of: _selectedInstallAppPresenting?.id) { _ in
 				_presentNextSignUpdate()
 			}
+			.onChange(of: updateManager.isChecking) { isChecking in
+				_handleUpdateCheckStateChange(isChecking)
+			}
 			.onChange(of: _editMode) { mode in
 				if mode == .inactive {
 					_selectedAppUUIDs.removeAll()
 				}
-			}
-			.onChange(of: updateManager.isChecking) { isChecking in
-				_handleUpdateCheckStateChange(isChecking)
 			}
 		}
 	}
@@ -338,6 +354,15 @@ extension LibraryView {
 		}
 		Button(.localized("Import from URL"), systemImage: "globe") {
 			_isDownloadingPresenting = true
+		}
+		Button {
+			_isGitHubPresenting = true
+		} label: {
+			Label {
+				Text(.localized("Import from GitHub"))
+			} icon: {
+				Image("GitHubMark").renderingMode(.template)
+			}
 		}
 	}
 }
@@ -355,8 +380,45 @@ extension LibraryView {
 		}
 		
 		_selectedAppUUIDs.removeAll()
-		
-		// _editMode = .inactive
+		_editMode = .inactive
+	}
+
+	private var _selectableUUIDs: Set<String> {
+		Set(_getAllApps().compactMap(\.uuid))
+	}
+
+	private var _isAllSelected: Bool {
+		!_selectableUUIDs.isEmpty && _selectableUUIDs.isSubset(of: _selectedAppUUIDs)
+	}
+
+	private func _toggleSelectAll() {
+		if _isAllSelected {
+			_selectedAppUUIDs.subtract(_selectableUUIDs)
+		} else {
+			_selectedAppUUIDs.formUnion(_selectableUUIDs)
+		}
+	}
+
+	private var _hasNoApps: Bool {
+		_signedApps.isEmpty && _importedApps.isEmpty
+	}
+
+	private func _importFromURL() {
+		let text = _alertDownloadString.trimmingCharacters(in: .whitespacesAndNewlines)
+		_alertDownloadString = ""
+		guard
+			let url = URL(string: text),
+			let scheme = url.scheme?.lowercased(),
+			["http", "https"].contains(scheme),
+			url.host != nil
+		else {
+			UIAlertController.showAlertWithOk(
+				title: .localized("Import from URL"),
+				message: .localized("Enter a full link that starts with https://.")
+			)
+			return
+		}
+		_ = downloadManager.startDownload(from: url, id: "FeatherManualDownload_\(UUID().uuidString)")
 	}
 	
 	private func _getAllApps() -> [AppInfoPresentable] {
@@ -396,7 +458,6 @@ extension LibraryView {
 			} else if let featherUUID = _pendingFeatherUpdateUUID, !_isDownloadingAppUpdates {
 				uuid = featherUUID
 				_pendingFeatherUpdateUUID = nil
-				updateManager.markSelfUpdateStarted()
 			} else {
 				return
 			}
@@ -420,7 +481,7 @@ extension LibraryView {
 	}
 
 	private var _updateCount: Int {
-		_pendingUpdates.count + (updateManager.featherUpdate == nil ? 0 : 1)
+		(_showAvailableUpdates ? _pendingUpdates.count : 0) + (updateManager.featherUpdate == nil ? 0 : 1)
 	}
 
 	private func _app(for update: AppUpdate) -> AppInfoPresentable? {
@@ -435,7 +496,7 @@ extension LibraryView {
 			localApps: localApps
 		)
 	}
-	
+
 	private func _handleUpdateCheckStateChange(_ isChecking: Bool) {
 		if isChecking {
 			_isUpdateCheckCompleteVisible = false
@@ -473,5 +534,74 @@ extension LibraryView {
 			case .imported: return .localized("Imported")
 			}
 		}
+	}
+}
+
+extension LibraryView {
+	@ViewBuilder
+	private func _emptyState() -> some View {
+		if
+			_filteredSignedApps.isEmpty,
+			_filteredImportedApps.isEmpty
+		{
+			if !_searchText.isEmpty {
+				FREmptyStateView<EmptyView>.search
+			} else if _hasNoApps {
+				FREmptyStateView(
+					.localized("No Apps"),
+					systemImage: "questionmark.app.fill",
+					description: .localized("Get started by importing your first IPA file.")
+				) {
+					Menu {
+						_importActions()
+					} label: {
+						NBButton(.localized("Import"), style: .text)
+					}
+				}
+			} else {
+				FREmptyStateView(
+					.localized("No Apps"),
+					systemImage: "questionmark.app.fill",
+					description: _selectedScope == .signed
+						? .localized("Apps you sign will appear here.")
+						: .localized("Apps you import will appear here.")
+				)
+			}
+		}
+	}
+}
+
+extension LibraryView {
+	@ViewBuilder
+	private func _adaptableList<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+		if horizontalSizeClass == .compact {
+			List(selection: _editMode.isEditing ? $_selectedAppUUIDs : nil) {
+				content()
+			}
+			.listStyle(.plain)
+		} else {
+			NBGrid {
+				content()
+			}
+		}
+	}
+}
+
+extension LibraryView {
+	private func _dialogs<Content: View>(_ content: Content) -> some View {
+		content
+			.alert(.localized("Import from URL"), isPresented: $_isDownloadingPresenting) {
+				TextField(.localized("URL"), text: $_alertDownloadString)
+					.textInputAutocapitalization(.never)
+					.autocorrectionDisabled()
+					.keyboardType(.URL)
+				Button(.localized("Cancel"), role: .cancel) {
+					_alertDownloadString = ""
+				}
+				Button(.localized("Import")) {
+					_importFromURL()
+				}
+				.disabled(_alertDownloadString.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+			}
 	}
 }

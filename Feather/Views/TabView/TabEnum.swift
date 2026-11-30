@@ -13,6 +13,7 @@ enum TabEnum: String, CaseIterable, Hashable {
 	case library
 	case settings
 	case certificates
+	case appStore
 	
 	var title: String {
 		switch self {
@@ -20,6 +21,7 @@ enum TabEnum: String, CaseIterable, Hashable {
 		case .library: 		return .localized("Library")
 		case .settings: 	return .localized("Settings")
 		case .certificates:	return .localized("Certificates")
+		case .appStore:		return .localized("App Store")
 		}
 	}
 	
@@ -29,6 +31,7 @@ enum TabEnum: String, CaseIterable, Hashable {
 		case .library: 		return "square.grid.2x2"
 		case .settings: 	return "gearshape.2"
 		case .certificates: return "person.text.rectangle"
+		case .appStore: 	return "arrow.down.app"
 		}
 	}
 	
@@ -39,6 +42,7 @@ enum TabEnum: String, CaseIterable, Hashable {
 		case .library: LibraryView()
 		case .settings: SettingsView()
 		case .certificates: NBNavigationView(.localized("Certificates")) { CertificatesView() }
+		case .appStore: NavigationStack { StoreAccessView() }
 		}
 	}
 	
@@ -50,9 +54,51 @@ enum TabEnum: String, CaseIterable, Hashable {
 		]
 	}
 	
+	var isRemovable: Bool {
+		self != .settings
+	}
+
+	var isAvailable: Bool {
+		#if targetEnvironment(macCatalyst)
+		self != .appStore
+		#else
+		true
+		#endif
+	}
+	
+	static let maxTabCount = 5
+	
+	static let tabBarStorageKey = "Feather.tabBarTabs"
+	
+	static func tabs(from raw: String) -> [TabEnum] {
+		guard !raw.isEmpty else { return defaultTabs }
+		var tabs: [TabEnum] = []
+		for tab in raw.split(separator: ",").compactMap({ TabEnum(rawValue: String($0)) }) where tab.isAvailable && !tabs.contains(tab) {
+			tabs.append(tab)
+		}
+		if !tabs.contains(.settings) {
+			tabs.append(.settings)
+		}
+		return Array(tabs.prefix(maxTabCount))
+	}
+	
+	static let startTabStorageKey = "Feather.startTab"
+	
+	static func startTab(from raw: String, in tabs: [TabEnum]) -> TabEnum {
+		if let tab = TabEnum(rawValue: raw), tabs.contains(tab) {
+			return tab
+		}
+		return tabs.first ?? .settings
+	}
+	
+	static func storageValue(for tabs: [TabEnum]) -> String {
+		tabs.map(\.rawValue).joined(separator: ",")
+	}
+	
 	static var customizableTabs: [TabEnum] {
 		return [
-			.certificates
-		]
+			.certificates,
+			.appStore
+		].filter(\.isAvailable)
 	}
 }

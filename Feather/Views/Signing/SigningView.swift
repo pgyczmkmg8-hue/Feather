@@ -215,7 +215,7 @@ extension SigningView {
 	
 	@ViewBuilder
 	private func _cert() -> some View {
-		NBSection(.localized("Signing")) {
+		NBSection(.localized("Signing Section")) {
 			if let cert = _selectedCert() {
 				NavigationLink {
 					CertificatesView(selectedCert: $_temporaryCertificate)
@@ -239,8 +239,13 @@ extension SigningView {
 				withAnimation(.smooth) { _isModifyExpanded.toggle() }
 			} label: {
 				HStack {
-					Text(.localized("Modify"))
-						.foregroundColor(_isSigning ? .disabled() : .primary)
+					Label {
+						Text(.localized("Modify"))
+							.foregroundColor(_isSigning ? .disabled() : .primary)
+					} icon: {
+						Image(systemName: "wrench.and.screwdriver")
+							.foregroundColor(_isSigning ? .disabled() : .accentColor)
+					}
 					Spacer()
 					Image(systemName: "chevron.right")
 						.font(.footnote.weight(.semibold))
@@ -253,30 +258,42 @@ extension SigningView {
 			.disabled(_isSigning)
 			
 			if _isModifyExpanded {
-				NavigationLink(.localized("Existing Dylibs")) {
+				NavigationLink {
 					SigningDylibView(
 						app: app,
 						options: $_temporaryOptions.optional()
 					)
+				} label: {
+					Label(.localized("Existing Dylibs"), systemImage: "shippingbox")
+						.padding(.leading, 28)
 				}
 				
-				NavigationLink(.localized("Frameworks & PlugIns")) {
+				NavigationLink {
 					SigningFrameworksView(
 						app: app,
 						options: $_temporaryOptions.optional()
 					)
+				} label: {
+					Label(.localized("Frameworks & PlugIns"), systemImage: "square.stack.3d.up")
+						.padding(.leading, 28)
 				}
 			
-				NavigationLink(.localized("Entitlements") + " (BETA)") {
+				NavigationLink {
 					SigningEntitlementsView(
 						bindingValue: $_temporaryOptions.appEntitlementsFile
 					)
+				} label: {
+					Label(.localized("Entitlements") + " (BETA)", systemImage: "key")
+						.padding(.leading, 28)
 				}
 				
-				NavigationLink(.localized("Tweaks")) {
+				NavigationLink {
 					SigningTweaksView(
 						options: $_temporaryOptions
 					)
+				} label: {
+					Label(.localized("Tweaks"), systemImage: "puzzlepiece.extension")
+						.padding(.leading, 28)
 				}
 			}
 			
@@ -287,8 +304,13 @@ extension SigningView {
 				)}
 				.navigationTitle(.localized("Properties"))
 			} label: {
-				Text(.localized("Properties"))
-					.foregroundColor(_isSigning ? .disabled() : .primary)
+				Label {
+					Text(.localized("Properties"))
+						.foregroundColor(_isSigning ? .disabled() : .primary)
+				} icon: {
+					Image(systemName: "slider.horizontal.3")
+						.foregroundColor(_isSigning ? .disabled() : .accentColor)
+				}
 			}
 		}
 	}
@@ -337,6 +359,40 @@ extension SigningView {
 			return
 		}
 
+		let issues = AppCompatibility.issues(
+			for: app,
+			certificate: _selectedCert(),
+			options: _temporaryOptions
+		)
+		let blocking = issues.filter(\.isBlocking)
+
+		if !blocking.isEmpty {
+			UIAlertController.showAlertWithOk(
+				title: .localized("Can't Sign"),
+				message: blocking.map(\.message).joined(separator: "\n\n"),
+				isCancel: true
+			)
+			return
+		}
+
+		if !issues.isEmpty {
+			let signAnyway = UIAlertAction(title: .localized("Sign Anyway"), style: .destructive) { _ in
+				_confirmIdentifierAndSign()
+			}
+			let cancel = UIAlertAction(title: .localized("Cancel"), style: .cancel)
+
+			UIAlertController.showAlert(
+				title: .localized("Before Signing"),
+				message: issues.map(\.message).joined(separator: "\n\n"),
+				actions: [signAnyway, cancel]
+			)
+			return
+		}
+
+		_confirmIdentifierAndSign()
+	}
+
+	private func _confirmIdentifierAndSign() {
 		// Feather must keep its bundle identifier to update itself, so ask before signing with the PPQ suffix
 		if
 			let identifier = app.identifier,
@@ -397,12 +453,17 @@ extension SigningView {
 					Storage.shared.deleteApp(for: app)
 				}
 				
-				if _temporaryOptions.post_installAppAfterSigned || signAndInstall {
-					DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-						NotificationCenter.default.post(name: Notification.Name("Feather.installApp"), object: nil)
+				let shouldInstall = _temporaryOptions.post_installAppAfterSigned || signAndInstall
+
+				withAnimation(.easeOut(duration: 0.15)) { _signingProgress = 1 }
+				DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+					if shouldInstall {
+						DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+							NotificationCenter.default.post(name: Notification.Name("Feather.installApp"), object: nil)
+						}
 					}
+					dismiss()
 				}
-				dismiss()
 			}
 		}
 	}

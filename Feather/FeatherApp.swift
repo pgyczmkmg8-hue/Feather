@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import NimbleJSON
 import Nuke
 import IDeviceSwift
 import OSLog
@@ -22,6 +23,7 @@ struct FeatherApp: App {
 	@State private var _isFeatherPlusMigrationPresenting = Storage.hasFeatherPlusData
 		&& !UserDefaults.standard.bool(forKey: Storage.featherPlusMigrationDeclinedKey)
 	@State private var _isLocalCertificateNoticePresenting = LocalCertificateNoticeView.shouldPresent()
+	@State private var _localCertificateNoticeMode = LocalCertificateNoticeView.presentationMode()
 	
 	var body: some Scene {
 		WindowGroup {
@@ -46,7 +48,7 @@ struct FeatherApp: App {
 				Text(.localized("FeatherPlus data was found. Migrating replaces the current apps, certificates and sources with it and restarts the app."))
 			}
 			.fullScreenCover(isPresented: $_isLocalCertificateNoticePresenting) {
-				LocalCertificateNoticeView()
+				LocalCertificateNoticeView(mode: _localCertificateNoticeMode)
 			}
 			.onReceive(NotificationCenter.default.publisher(for: .heartbeatInvalidHost)) { _ in
 				DispatchQueue.main.async {
@@ -140,6 +142,30 @@ struct FeatherApp: App {
 				
 				FR.exportCertificateAndOpenUrl(using: callbackTemplate)
 			}
+			if url.host == "decrypt-complete" {
+				let components = URLComponents(url: url, resolvingAgainstBaseURL: false)
+				let queryItems = components?.queryItems ?? []
+				let status = queryItems.first(where: { $0.name == "status" })?.value
+				let bundleId = queryItems.first(where: { $0.name == "bundleId" })?.value
+				let success = (status == "ok")
+
+				var userInfo: [String: Any] = ["success": success]
+				if let bundleId {
+					userInfo["bundleId"] = bundleId
+				}
+
+				NotificationCenter.default.post(
+					name: Notification.Name("Feather.decryptHelperCallback"),
+					object: nil,
+					userInfo: userInfo
+				)
+
+				let generator = UINotificationFeedbackGenerator()
+				generator.prepare()
+				generator.notificationOccurred(success ? .success : .error)
+
+				return
+			}
 			/// feather://source/<url>
 			if let fullPath = url.validatedScheme(after: "/source/") {
 				FR.handleSource(fullPath) { }
@@ -176,12 +202,20 @@ class AppDelegate: NSObject, UIApplicationDelegate {
 		didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
 	) -> Bool {
 		_createPipeline()
+		NBFetchService.requestChain = { url in
+			// private GitLab projects need their token, with the plain link as the fallback
+			if let gitlab = GitLabAuth.request(for: url) {
+				return [gitlab, URLRequest(url: url)]
+			}
+			return GitHubURL.requests(for: url)
+		}
 		_createDocumentsDirectories()
 		ResetView.clearWorkCache()
 		_addDefaultCertificates()
 		RemoteControlServer.shared.resetOnLaunch()
 		#if !targetEnvironment(macCatalyst)
 		UpdateManager.registerBackgroundCheck()
+		UpdateManager.setUpUpdateNotifications()
 		#endif
 		return true
 	}

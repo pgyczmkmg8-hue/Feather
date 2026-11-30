@@ -31,17 +31,20 @@ class Download: Identifiable, @unchecked Sendable {
 	let fileName: String
 	let onlyArchiving: Bool
 	var sourceProvenance: SourceAppProvenance?
+	var githubOrigin: GitHubAppOrigin?
 	
 	init(
 		id: String,
 		url: URL,
 		onlyArchiving: Bool = false,
-		sourceProvenance: SourceAppProvenance? = nil
+		sourceProvenance: SourceAppProvenance? = nil,
+		githubOrigin: GitHubAppOrigin? = nil
 	) {
 		self.id = id
 		self.url = url
 		self.onlyArchiving = onlyArchiving
 		self.sourceProvenance = sourceProvenance
+		self.githubOrigin = githubOrigin
 		self.fileName = url.lastPathComponent
 	}
 }
@@ -72,7 +75,8 @@ class DownloadManager: NSObject, ObservableObject {
 	func startDownload(
 		from url: URL,
 		id: String = UUID().uuidString,
-		sourceProvenance: SourceAppProvenance? = nil
+		sourceProvenance: SourceAppProvenance? = nil,
+		githubOrigin: GitHubAppOrigin? = nil
 	) -> Download {
 		let requestHasSourceProvenance = sourceProvenance != nil
 		if let existingDownload = downloads.first(where: {
@@ -82,17 +86,9 @@ class DownloadManager: NSObject, ObservableObject {
 			return existingDownload
 		}
 		
-		let download = Download(id: id, url: url, sourceProvenance: sourceProvenance)
-
-		if GitHubAuth.shouldAuthorize(url) {
-			_startAuthorizedTask(for: download)
-		} else {
-			let task = _session.downloadTask(with: url)
-			download.task = task
-			task.resume()
-		}
-
+		let download = Download(id: id, url: url, sourceProvenance: sourceProvenance, githubOrigin: githubOrigin)
 		downloads.append(download)
+		_startTask(for: download)
 		
 		LiveTask.start(
 			id,
@@ -131,14 +127,37 @@ class DownloadManager: NSObject, ObservableObject {
 			#if !targetEnvironment(macCatalyst)
 			_updateBackgroundAudioState()
 			#endif
+		} else if GitHubURL.releaseAsset(in: download.url) != nil {
+			_startTask(for: download)
 		} else if let request = download.task?.originalRequest {
-			// the whole request, so GitHub auth headers survive a restart
+			// the whole request, so token headers survive a restart
 			let task = _session.downloadTask(with: request)
 			download.task = task
 			task.resume()
 			
 			#if !targetEnvironment(macCatalyst)
 			_updateBackgroundAudioState()
+			#endif
+		}
+	}
+
+	private func _startTask(for download: Download) {
+		guard GitHubToken.isSet, GitHubURL.releaseAsset(in: download.url) != nil else {
+			let task = _session.downloadTask(with: _authorizedRequest(for: download.url))
+			download.task = task
+			task.resume()
+			return
+		}
+
+		Task { @MainActor in
+			let url = await GitHubClient.shared.downloadURL(forReleaseLink: download.url)
+			guard self.downloads.contains(where: { $0 === download }) else { return }
+
+			let task = self._session.downloadTask(with: url)
+			download.task = task
+			task.resume()
+			#if !targetEnvironment(macCatalyst)
+			self._updateBackgroundAudioState()
 			#endif
 		}
 	}
@@ -269,26 +288,25 @@ extension DownloadManager: URLSessionDownloadDelegate {
 	}
 }
 
-// MARK: - GitHub (private repositories)
+// MARK: - Private repositories
 extension DownloadManager {
-	fileprivate func _startAuthorizedTask(for download: Download) {
-		Task {
-			do {
-				let request = try await GitHubAuth.request(for: download.url)
-				await MainActor.run {
-					// cancelled while the release was being looked up
-					guard self.getDownload(by: download.id) != nil else { return }
-					let task = self._session.downloadTask(with: request)
-					download.task = task
-					task.resume()
-				}
-			} catch {
-				_fail(download, with: error)
-			}
+	/// GitLab project files and private raw.githubusercontent.com files need a token, anything else is requested as is.
+	/// GitHub release links are resolved by `GitHubClient` instead.
+	fileprivate func _authorizedRequest(for url: URL) -> URLRequest {
+		if let request = GitLabAuth.request(for: url) {
+			return request
 		}
+		if
+			url.host?.lowercased() == "raw.githubusercontent.com",
+			let token = GitHubToken.current,
+			let request = GitHubURL.contentsRequest(for: url, token: token)
+		{
+			return request
+		}
+		return URLRequest(url: url)
 	}
-	
-	/// GitHub hands asset downloads off to signed storage URLs, which reject a second set of credentials.
+
+	/// Downloads get handed off to signed storage URLs, which must not receive our credentials.
 	func urlSession(
 		_ session: URLSession,
 		task: URLSessionTask,
@@ -299,6 +317,7 @@ extension DownloadManager {
 		var request = request
 		if request.url?.host != task.originalRequest?.url?.host {
 			request.setValue(nil, forHTTPHeaderField: "Authorization")
+			request.setValue(nil, forHTTPHeaderField: "PRIVATE-TOKEN")
 		}
 		completionHandler(request)
 	}

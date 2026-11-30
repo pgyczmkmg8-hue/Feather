@@ -77,9 +77,10 @@ fresh RP pairing for iOS 17.4+. The RP half comes from jkcoxson's `idevice-tools
 or downloaded once to `~/.cache/feather-cli` and checked against a pinned SHA-256.
 
 `install` hands the app to Feather's own install sheet, so it obeys whichever installation method is
-set in Settings (server or idevice) and needs Feather to be in the foreground. If it is in the
-background, the device gets a notification and the command waits until it is tapped (or Feather is
-opened some other way).
+set in Settings (server or idevice). With Feather in the background and the server method on Fully
+Local, Feather packages the app itself and iOS puts its install prompt up over whatever is on screen,
+so Feather never has to be opened. Otherwise the device gets a notification and the command waits
+until it is tapped (or Feather is opened some other way).
 
 ## Protocol
 
@@ -99,7 +100,7 @@ JSON over HTTP, everything under `/v1`. Every route needs `Authorization: Bearer
 | DELETE | `/v1/apps/{uuid}` | | `{ok: true}` |
 | GET | `/v1/apps/{uuid}/ipa` | | the packaged ipa |
 | POST | `/v1/apps/{uuid}/sign` | `{certificate, name, identifier, version, install}` | the signed app |
-| POST | `/v1/apps/{uuid}/install` | | `{ok: true}` |
+| POST | `/v1/apps/{uuid}/install` | | `{ok, message, selfUpdate}`, `selfUpdate` when Feather is installing itself and is about to close |
 | GET | `/v1/apps/{uuid}/progress` | | `{identifier, progress}` while installd works |
 | GET | `/v1/certificates` | | `{certificates: [...], selected: n}` |
 | POST | `/v1/certificates` | `{p12, provision, password, name, makeDefault}` (base64) | the certificate list |

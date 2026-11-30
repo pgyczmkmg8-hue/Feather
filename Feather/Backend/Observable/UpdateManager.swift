@@ -13,6 +13,7 @@ import CoreData
 import Foundation
 import NimbleJSON
 import UIKit
+import UserNotifications
 
 struct AppUpdate: Identifiable, Equatable {
 	let id: String
@@ -23,11 +24,12 @@ struct AppUpdate: Identifiable, Equatable {
 	let bundleIdentifier: String
 	let downloadURL: URL
 	let sourceURL: URL
-	let sourceProvenance: SourceAppProvenance
+	let sourceProvenance: SourceAppProvenance?
 	let isSigned: Bool
 	let releaseNotes: String?
 	let versionDate: Date?
 	let size: Int64?
+	var githubOrigin: GitHubAppOrigin? = nil
 
 	static let downloadIDPrefix = "FeatherManualDownload_Update_"
 
@@ -114,6 +116,15 @@ final class UpdateManager: ObservableObject {
 	}
 
 	func startUpdate(_ update: AppUpdate) {
+		if let origin = update.githubOrigin {
+			_ = DownloadManager.shared.startDownload(
+				from: update.downloadURL,
+				id: update.downloadID,
+				githubOrigin: origin
+			)
+			return
+		}
+
 		_ = DownloadManager.shared.startDownload(
 			from: update.downloadURL,
 			id: update.downloadID,
@@ -138,8 +149,8 @@ final class UpdateManager: ObservableObject {
 		}
 	}
 
-	var updateCount: Int {
-		pendingUpdates.count + (featherUpdate == nil ? 0 : 1)
+	func updateCount(showingAppUpdates: Bool) -> Int {
+		(showingAppUpdates ? pendingUpdates.count : 0) + (featherUpdate == nil ? 0 : 1)
 	}
 
 	func download(for update: FeatherUpdate) -> Download? {
@@ -157,29 +168,53 @@ final class UpdateManager: ObservableObject {
 	}
 
 	static let deleteAfterSelfUpdateKey = "Feather.deleteSelfUpdateFromLibrary"
-	private static let _selfUpdateFromVersionKey = "Feather.selfUpdate.fromVersion"
-	private var _isAskingToDeleteSelfUpdate = false
+	private static let _lastLaunchedVersionKey = "Feather.selfUpdate.lastLaunchedVersion"
+	private static let _legacySelfUpdateFromVersionKey = "Feather.selfUpdate.fromVersion"
+	private var _isCleaningUpAfterSelfUpdate = false
 
 	private var _runningVersion: String? {
 		Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
 	}
 
-	/// Remembers the running version, so the next launch can tell whether Feather was replaced.
-	func markSelfUpdateStarted() {
-		UserDefaults.standard.set(_runningVersion, forKey: Self._selfUpdateFromVersionKey)
-	}
-
-	/// After Feather updated itself, deletes its copies from the library when "Delete Feather After Updating" is enabled, asking the first time.
 	func cleanUpAfterSelfUpdateIfNeeded() async {
 		let defaults = UserDefaults.standard
-		guard
-			let fromVersion = defaults.string(forKey: Self._selfUpdateFromVersionKey),
-			fromVersion != _runningVersion,
-			!_isAskingToDeleteSelfUpdate
-		else {
+		guard let runningVersion = _runningVersion, !_isCleaningUpAfterSelfUpdate else { return }
+
+		let lastVersion = defaults.string(forKey: Self._lastLaunchedVersionKey)
+			?? defaults.string(forKey: Self._legacySelfUpdateFromVersionKey)
+
+		func finish() {
+			defaults.set(runningVersion, forKey: Self._lastLaunchedVersionKey)
+			defaults.removeObject(forKey: Self._legacySelfUpdateFromVersionKey)
+		}
+
+		guard let lastVersion, lastVersion != runningVersion else {
+			finish()
 			return
 		}
 
+		_isCleaningUpAfterSelfUpdate = true
+		defer { _isCleaningUpAfterSelfUpdate = false }
+
+		let apps = _featherCopiesInLibrary()
+		guard !apps.isEmpty else {
+			finish()
+			return
+		}
+
+		var shouldDelete = defaults.object(forKey: Self.deleteAfterSelfUpdateKey) as? Bool
+		if shouldDelete == nil {
+			guard let answer = await _askToDeleteSelfUpdate() else { return }
+			shouldDelete = answer
+			defaults.set(answer, forKey: Self.deleteAfterSelfUpdateKey)
+		}
+
+		finish()
+		guard shouldDelete == true else { return }
+		apps.forEach(Storage.shared.deleteApp(for:))
+	}
+
+	private func _featherCopiesInLibrary() -> [AppInfoPresentable] {
 		let repositoryURLs = Set(FeatherUpdate.repositoryURLs.map { _normalizedSourceURL($0) })
 		let uuids = Set(Storage.shared.getSourceMetadata().compactMap { metadata -> String? in
 			guard
@@ -190,45 +225,56 @@ final class UpdateManager: ObservableObject {
 			}
 			return metadata.appUUID
 		})
+		let identifier = Bundle.main.bundleIdentifier ?? ""
+		let predicate = NSPredicate(format: "uuid IN %@ OR identifier == %@", uuids, identifier)
 
 		let context = Storage.shared.context
 		let signedRequest: NSFetchRequest<Signed> = Signed.fetchRequest()
-		signedRequest.predicate = NSPredicate(format: "uuid IN %@", uuids)
+		signedRequest.predicate = predicate
 		let importedRequest: NSFetchRequest<Imported> = Imported.fetchRequest()
-		importedRequest.predicate = NSPredicate(format: "uuid IN %@", uuids)
-		let apps: [AppInfoPresentable] =
-			((try? context.fetch(signedRequest)) ?? []) +
-			((try? context.fetch(importedRequest)) ?? [])
+		importedRequest.predicate = predicate
+		return ((try? context.fetch(signedRequest)) ?? []) + ((try? context.fetch(importedRequest)) ?? [])
+	}
 
-		guard !apps.isEmpty else {
-			defaults.removeObject(forKey: Self._selfUpdateFromVersionKey)
-			return
+	private func _askToDeleteSelfUpdate() async -> Bool? {
+		var presenter: UIViewController?
+		for _ in 0..<20 {
+			if
+				UIApplication.shared.applicationState == .active,
+				let top = UIApplication.topViewController(),
+				!(top is UIAlertController),
+				top.transitionCoordinator == nil,
+				!top.isBeingPresented,
+				!top.isBeingDismissed
+			{
+				presenter = top
+				break
+			}
+			try? await Task.sleep(nanoseconds: 500_000_000)
 		}
+		guard let presenter else { return nil }
 
-		var shouldDelete = defaults.object(forKey: Self.deleteAfterSelfUpdateKey) as? Bool
-		if shouldDelete == nil {
-			guard let presenter = UIApplication.topViewController() else { return }
-			_isAskingToDeleteSelfUpdate = true
-
-			shouldDelete = await withCheckedContinuation { continuation in
-				UIAlertController.showAlert(
-					presenter,
-					title: .localized("Delete Feather from Library?"),
-					message: .localized("Feather was updated. Its copies in your library can be deleted after every update. You can change this later in Archive & Compression settings."),
-					actions: [
-						UIAlertAction(title: .localized("Keep"), style: .cancel) { _ in continuation.resume(returning: false) },
-						UIAlertAction(title: .localized("Delete"), style: .destructive) { _ in continuation.resume(returning: true) }
-					]
-				)
+		return await withCheckedContinuation { continuation in
+			var didResume = false
+			func resume(_ value: Bool?) {
+				guard !didResume else { return }
+				didResume = true
+				continuation.resume(returning: value)
 			}
 
-			_isAskingToDeleteSelfUpdate = false
-			defaults.set(shouldDelete, forKey: Self.deleteAfterSelfUpdateKey)
-		}
+			let alert = UIAlertController(
+				title: .localized("Delete Feather from Library?"),
+				message: .localized("Feather was updated. Its copies in your library can be deleted after every update. You can change this later in Archive & Compression settings."),
+				preferredStyle: .alert
+			)
+			alert.addAction(UIAlertAction(title: .localized("Keep"), style: .cancel) { _ in resume(false) })
+			alert.addAction(UIAlertAction(title: .localized("Delete"), style: .destructive) { _ in resume(true) })
 
-		defaults.removeObject(forKey: Self._selfUpdateFromVersionKey)
-		guard shouldDelete == true else { return }
-		apps.forEach(Storage.shared.deleteApp(for:))
+			presenter.present(alert, animated: true)
+			DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+				if alert.presentingViewController == nil { resume(nil) }
+			}
+		}
 	}
 
 	/// Checks the feeds right away (GitLab, then the GitHub mirror when GitLab can't be read) and says why it failed, unlike the quiet background check.
@@ -238,13 +284,7 @@ final class UpdateManager: ObservableObject {
 			let isMirror = index > 0
 			let host = isMirror ? "GitHub" : "GitLab"
 			do {
-				let repository: ASRepository
-				if isMirror {
-					// public, so read it without the saved token, which may have expired
-					repository = try await GitHubAuth.decodePublic(ASRepository.self, from: feedURL)
-				} else {
-					repository = try await GitHubAuth.decode(ASRepository.self, from: feedURL)
-				}
+				let repository = try await _readFeatherFeed(from: feedURL)
 				let update = _featherUpdate(in: repository, feedURL: feedURL)
 				featherUpdate = update
 				if let update {
@@ -260,6 +300,26 @@ final class UpdateManager: ObservableObject {
 			}
 		}
 		return .failed(failures.joined(separator: "\n"))
+	}
+
+	/// Like `NBFetchService`, tries the token requests and then the plain link (an expired token must not hide a public feed),
+	/// but reports the HTTP status when all of them fail.
+	private func _readFeatherFeed(from url: URL) async throws -> ASRepository {
+		var requests = NBFetchService.requestChain?(url) ?? []
+		if requests.isEmpty {
+			requests = [URLRequest(url: url)]
+		}
+
+		var status = 0
+		for var request in requests {
+			request.cachePolicy = .reloadIgnoringLocalAndRemoteCacheData
+			let (data, response) = try await URLSession.shared.data(for: request)
+			status = (response as? HTTPURLResponse)?.statusCode ?? 200
+			if (200..<300).contains(status) {
+				return try JSONDecoder().decode(ASRepository.self, from: data)
+			}
+		}
+		throw URLError(.badServerResponse, userInfo: [NSLocalizedDescriptionKey: "HTTP \(status)"])
 	}
 
 	private func _featherUpdate(in repository: ASRepository, feedURL: URL) -> FeatherUpdate? {
@@ -315,21 +375,49 @@ final class UpdateManager: ObservableObject {
 
 	private func _saveWidgetSnapshot() {
 		let fileManager = FileManager.default
-		var apps: [(name: String, bundleURL: URL?)] = pendingUpdates.map { update in
+		var apps: [(name: String, bundleURL: URL?, from: String?, to: String)] = pendingUpdates.map { update in
 			let directory = update.isSigned ? fileManager.signed(update.localUUID) : fileManager.unsigned(update.localUUID)
-			return (update.appName, fileManager.getPath(in: directory, for: "app"))
+			return (update.appName, fileManager.getPath(in: directory, for: "app"), update.localVersion, update.remoteVersion)
 		}
-		if featherUpdate != nil {
-			apps.insert(("Feather", Bundle.main.bundleURL), at: 0)
+		if let featherUpdate {
+			apps.insert(("Feather", Bundle.main.bundleURL, featherUpdate.localVersion, featherUpdate.remoteVersion), at: 0)
 		}
 
 		UpdateWidgetSnapshot(
 			apps: apps.enumerated().map { index, app in
-				UpdateWidgetSnapshot.App(name: app.name, icon: index < 3 ? _widgetIcon(for: app.bundleURL) : nil)
+				UpdateWidgetSnapshot.App(
+					name: app.name,
+					icon: index < UpdateWidgetSnapshot.iconLimit ? _widgetIcon(for: app.bundleURL) : nil,
+					localVersion: app.from,
+					remoteVersion: app.to
+				)
 			},
+			library: apps.isEmpty ? _widgetLibrary() : nil,
 			checkedAt: lastCheckedDate ?? Date(),
 			tint: UserDefaults.standard.string(forKey: "Feather.userTintColor")
 		).save()
+	}
+
+	private func _widgetLibrary() -> [UpdateWidgetSnapshot.App] {
+		let context = Storage.shared.context
+		let signedRequest: NSFetchRequest<Signed> = Signed.fetchRequest()
+		let importedRequest: NSFetchRequest<Imported> = Imported.fetchRequest()
+		let local: [AppInfoPresentable] =
+			((try? context.fetch(signedRequest)) ?? []) +
+			((try? context.fetch(importedRequest)) ?? [])
+
+		var seen = Set<String>()
+		return local
+			.sorted { ($0.date ?? .distantPast) > ($1.date ?? .distantPast) }
+			.filter { seen.insert($0.identifier ?? $0.uuid ?? "").inserted }
+			.prefix(UpdateWidgetSnapshot.iconLimit)
+			.map { app in
+				UpdateWidgetSnapshot.App(
+					name: app.name ?? "",
+					icon: _widgetIcon(for: Storage.shared.getAppDirectory(for: app)),
+					localVersion: app.version
+				)
+			}
 	}
 
 	private func _widgetIcon(for bundleURL: URL?) -> Data? {
@@ -356,7 +444,11 @@ final class UpdateManager: ObservableObject {
 		}
 		
 		let repositories = await _fetchRepositories(from: sources)
-		updates = _findUpdates(repositories: repositories, localApps: localApps)
+		var found = _findUpdates(repositories: repositories, localApps: localApps)
+		for (uuid, update) in await _findGitHubUpdates(localApps: localApps) where found[uuid] == nil {
+			found[uuid] = update
+		}
+		updates = found
 		featherCheckError = nil
 		featherCheckNote = nil
 		switch await checkFeatherUpdateNow() {
@@ -368,8 +460,151 @@ final class UpdateManager: ObservableObject {
 		case .available:
 			break
 		}
+		_notifyNewUpdates()
+		_notifyNewNews(repositories: repositories)
+	}
+
+	static let showAvailableUpdatesKey = "Feather.showAvailableUpdates"
+	nonisolated static let notifyUpdatesKey = "Feather.notifyUpdates"
+	private static let _notifiedUpdatesKey = "Feather.notifyUpdates.notified"
+	private static let _notificationIdentifier = "Feather.updatesAvailable"
+
+	private func _notifyNewUpdates() {
+		let defaults = UserDefaults.standard
+		var found: [(name: String, key: String)] = pendingUpdates.map {
+			($0.appName, "\($0.bundleIdentifier)@\($0.remoteVersion)")
+		}
+		if let featherUpdate {
+			found.insert(("Feather", "Feather@\(featherUpdate.remoteVersion)"), at: 0)
+		}
+
+		let notified = defaults.stringArray(forKey: Self._notifiedUpdatesKey) ?? []
+		let new = found.filter { !notified.contains($0.key) }
+		defaults.set(Array((notified + new.map(\.key)).suffix(200)), forKey: Self._notifiedUpdatesKey)
+
+		guard UIApplication.shared.applicationState != .active else {
+			UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [Self._notificationIdentifier])
+			return
+		}
+		guard defaults.bool(forKey: Self.notifyUpdatesKey), let first = new.first else { return }
+
+		let content = UNMutableNotificationContent()
+		content.title = .localized("Updates Available")
+		content.body = new.count == 1
+			? .localized("A new version of %@ is available.", arguments: first.name)
+			: .localized("%@ and %lld other apps have updates.", arguments: first.name, new.count - 1)
+		content.sound = .default
+		UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: Self._notificationIdentifier, content: content, trigger: nil))
 	}
 	
+	private static let _notifiedNewsKey = "Feather.notifyNews.notified"
+	private static let _knownNewsSourcesKey = "Feather.notifyNews.sources"
+
+	private func _notifyNewNews(repositories: [(AltSource, ASRepository)]) {
+		let defaults = UserDefaults.standard
+		let knownSources = Set(defaults.stringArray(forKey: Self._knownNewsSourcesKey) ?? [])
+		let notified = defaults.stringArray(forKey: Self._notifiedNewsKey) ?? []
+		let notifiedSet = Set(notified)
+		let isActive = UIApplication.shared.applicationState == .active
+
+		var seen: [String] = []
+		var toPost: [(id: String, source: String, news: ASRepository.News)] = []
+
+		for (source, repository) in repositories {
+			guard let sourceKey = source.sourceURL?.absoluteString else { continue }
+			let sourceName = repository.name ?? source.name ?? source.sourceURL?.host ?? ""
+
+			for news in repository.news ?? [] {
+				let key = "\(sourceKey)#\(news.id)"
+				guard !notifiedSet.contains(key) else { continue }
+				seen.append(key)
+				if news.notify, knownSources.contains(sourceKey), !isActive {
+					toPost.append((key, sourceName, news))
+				}
+			}
+		}
+
+		let sourceKeys = repositories.compactMap { $0.0.sourceURL?.absoluteString }
+		defaults.set(Array(knownSources.union(sourceKeys)), forKey: Self._knownNewsSourcesKey)
+		if !seen.isEmpty {
+			defaults.set(Array((notified + seen).suffix(500)), forKey: Self._notifiedNewsKey)
+		}
+
+		guard defaults.bool(forKey: Self.notifyUpdatesKey) else { return }
+
+		for item in toPost {
+			let content = UNMutableNotificationContent()
+			content.title = item.news.title
+			content.subtitle = item.source
+			content.body = item.news.caption
+			content.sound = .default
+			UNUserNotificationCenter.current().add(
+				UNNotificationRequest(identifier: "Feather.news.\(item.id)", content: content, trigger: nil)
+			)
+		}
+	}
+
+	private func _findGitHubUpdates(localApps: [AppInfoPresentable]) async -> [String: AppUpdate] {
+		let origins = GitHubAppOrigins.all()
+		let tracked = localApps.compactMap { app -> (AppInfoPresentable, String, GitHubAppOrigin)? in
+			guard
+				let uuid = app.uuid,
+				let identifier = app.identifier,
+				let origin = origins[identifier]
+			else {
+				return nil
+			}
+			return (app, uuid, origin)
+		}
+		guard !tracked.isEmpty else { return [:] }
+
+		let repositories = Dictionary(tracked.map { ($0.2.repository.id, $0.2.repository) }, uniquingKeysWith: { a, _ in a })
+		var releasesByRepository: [String: [GitHubRelease]] = [:]
+		await withTaskGroup(of: (String, [GitHubRelease]?).self) { group in
+			for (id, repository) in repositories {
+				group.addTask {
+					(id, try? await GitHubClient.shared.releases(for: repository))
+				}
+			}
+			for await (id, releases) in group {
+				if let releases { releasesByRepository[id] = releases }
+			}
+		}
+
+		var found: [String: AppUpdate] = [:]
+		for (app, uuid, origin) in tracked {
+			guard
+				let releases = releasesByRepository[origin.repository.id],
+				let latest = releases.first(where: { origin.prerelease || !$0.prerelease }),
+				latest.tag_name != origin.tag,
+				(latest.published_at ?? .distantFuture) > (origin.publishedAt ?? .distantPast),
+				let asset = origin.matchingAsset(in: latest),
+				let identifier = app.identifier
+			else {
+				continue
+			}
+
+			let remoteOrigin = GitHubAppOrigin(repository: origin.repository, release: latest, asset: asset)
+			found[uuid] = AppUpdate(
+				id: uuid,
+				localUUID: uuid,
+				localVersion: origin.displayVersion,
+				remoteVersion: remoteOrigin.displayVersion,
+				appName: app.name ?? origin.repository.name,
+				bundleIdentifier: identifier,
+				downloadURL: asset.browser_download_url,
+				sourceURL: origin.repository.webURL,
+				sourceProvenance: nil,
+				isSigned: app.isSigned,
+				releaseNotes: latest.body,
+				versionDate: latest.published_at,
+				size: asset.size,
+				githubOrigin: remoteOrigin
+			)
+		}
+		return found
+	}
+
 	private func _fetchRepositories(from sources: [AltSource]) async -> [(AltSource, ASRepository)] {
 		var repositories: [(AltSource, ASRepository)] = []
 		
@@ -389,10 +624,6 @@ final class UpdateManager: ObservableObject {
 	}
 	
 	private func _fetchRepository(from url: URL) async -> ASRepository? {
-		if GitHubAuth.shouldAuthorize(url) {
-			return try? await GitHubAuth.decode(ASRepository.self, from: url)
-		}
-
 		return await withCheckedContinuation { continuation in
 			_dataService.fetch(from: url) { (result: RepositoryDataHandler) in
 				switch result {
@@ -573,6 +804,22 @@ final class UpdateManager: ObservableObject {
 #if !targetEnvironment(macCatalyst)
 extension UpdateManager {
 	nonisolated static let backgroundCheckIdentifier = "thewonderofyou.Feather.updateCheck"
+
+	static func setUpUpdateNotifications() {
+		let defaults = UserDefaults.standard
+		defaults.register(defaults: [notifyUpdatesKey: true])
+		guard defaults.bool(forKey: notifyUpdatesKey) else { return }
+		guard !LocalCertificateNoticeView.shouldPresent() else { return }
+
+		UNUserNotificationCenter.current().getNotificationSettings { settings in
+			switch settings.authorizationStatus {
+			case .notDetermined, .denied:
+				UserDefaults.standard.set(false, forKey: notifyUpdatesKey)
+			default:
+				break
+			}
+		}
+	}
 
 	nonisolated static func registerBackgroundCheck() {
 		BGTaskScheduler.shared.register(forTaskWithIdentifier: backgroundCheckIdentifier, using: .main) { task in
