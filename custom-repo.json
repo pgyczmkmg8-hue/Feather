@@ -14,6 +14,13 @@
       "tintColor": "848ef9",
       "versions": [
         {
+          "version": "3.0.2",
+          "date": "2026-12-10T06:14:13Z",
+          "size": 31366175,
+          "downloadURL": "https://gitlab.com/Yami_Q_Ray/Feather/-/releases/custom-3.0.2/downloads/Feather.ipa",
+          "localizedDescription": "- feat(Localization): translate the new strings into zh-hans (#5)\n- feat(Pairing): show pairing progress as a continued processing task\n- fix(Decrypt): decrypt tiny binaries with a 4K encrypted chunk\n- fix(Tweaks): check tar entry paths lexically so debs extract on device\n- feat(Pairing): use lockdown pairing files up to iOS 26.3"
+        },
+        {
           "version": "3.0.1",
           "date": "2026-11-30T17:40:21Z",
           "size": 31337140,
@@ -196,10 +203,10 @@
         "https://github.com/khcrysalis/Feather/blob/v1.x/Images/Sign.png?raw=true",
         "https://github.com/khcrysalis/Feather/blob/v1.x/Images/Store.png?raw=true"
       ],
-      "version": "3.0.1",
-      "versionDate": "2026-11-30T17:40:21Z",
-      "size": 31337140,
-      "downloadURL": "https://gitlab.com/Yami_Q_Ray/Feather/-/releases/custom-3.0.1/downloads/Feather.ipa"
+      "version": "3.0.2",
+      "versionDate": "2026-12-10T06:14:13Z",
+      "size": 31366175,
+      "downloadURL": "https://gitlab.com/Yami_Q_Ray/Feather/-/releases/custom-3.0.2/downloads/Feather.ipa"
     }
   ],
   "news": []
