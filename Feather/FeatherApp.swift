@@ -216,6 +216,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
 		#if !targetEnvironment(macCatalyst)
 		UpdateManager.registerBackgroundCheck()
 		UpdateManager.setUpUpdateNotifications()
+		PairingTask.register()
 		#endif
 		return true
 	}
