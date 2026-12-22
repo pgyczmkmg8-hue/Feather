@@ -14,6 +14,13 @@
       "tintColor": "848ef9",
       "versions": [
         {
+          "version": "3.1.1",
+          "date": "2026-12-22T04:41:30Z",
+          "size": 31545741,
+          "downloadURL": "https://gitlab.com/Yami_Q_Ray/Feather/-/releases/custom-3.1.1/downloads/Feather.ipa",
+          "localizedDescription": "- chore: update repo for v3.1\n- chore: bump version to 3.1\n- feat(Decrypt): decrypt inside Feather through the App Group\n- feat(Localization): translate the crash report into Korean\n- feat(Debug): add a menu that crashes Feather on purpose\n- feat(Crash): install an earlier Feather signed by the server from the crash report\n- feat(Crash): show a crash report on the next launch to save or post on GitHub\n- feat(Archive): compress exported IPAs even when compression is off\n- feat(AppStore): choose versions, countries and Apple IDs, and resume downloads\n- fix(Signing): show an error instead of crashing when Info.plist can't be read\n- fix(Signing): avoid Date <= so signing doesn't crash on iOS 27.2 betas\n- lang(pl): add missing Polish strings from upstream\n- fix(Catalyst): port upstream sandbox and file importer fixes\n- fix(Install): keep the pulse animation off the icon swap"
+        },
+        {
           "version": "3.0.2",
           "date": "2026-12-10T06:14:13Z",
           "size": 31366175,
@@ -203,10 +210,10 @@
         "https://github.com/khcrysalis/Feather/blob/v1.x/Images/Sign.png?raw=true",
         "https://github.com/khcrysalis/Feather/blob/v1.x/Images/Store.png?raw=true"
       ],
-      "version": "3.0.2",
-      "versionDate": "2026-12-10T06:14:13Z",
-      "size": 31366175,
-      "downloadURL": "https://gitlab.com/Yami_Q_Ray/Feather/-/releases/custom-3.0.2/downloads/Feather.ipa"
+      "version": "3.1.1",
+      "versionDate": "2026-12-22T04:41:30Z",
+      "size": 31545741,
+      "downloadURL": "https://gitlab.com/Yami_Q_Ray/Feather/-/releases/custom-3.1.1/downloads/Feather.ipa"
     }
   ],
   "news": []
