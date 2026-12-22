@@ -3,8 +3,9 @@
 //
 
 #include "MachOUtils.h"
-#include "FPDecrypt.h"
+#include "FairPlayDecrypt.h"
 #include "iconPoc.h"
+#include "FRCrashHandler.h"
 
 #include <unicorn/unicorn.h>
 #include "UnicornShim.h"

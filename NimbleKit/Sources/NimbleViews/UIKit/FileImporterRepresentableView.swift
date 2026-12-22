@@ -8,6 +8,36 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
+extension View {
+	public func filePicker(
+		isPresented: Binding<Bool>,
+		allowedContentTypes: [UTType],
+		allowsMultipleSelection: Bool = false,
+		initialDirectory: URL? = nil,
+		onDocumentsPicked: @escaping ([URL]) -> Void
+	) -> some View {
+		#if targetEnvironment(macCatalyst)
+		fileImporter(
+			isPresented: isPresented,
+			allowedContentTypes: allowedContentTypes,
+			allowsMultipleSelection: allowsMultipleSelection
+		) { result in
+			onDocumentsPicked((try? result.get()) ?? [])
+		}
+		#else
+		sheet(isPresented: isPresented) {
+			FileImporterRepresentableView(
+				allowedContentTypes: allowedContentTypes,
+				allowsMultipleSelection: allowsMultipleSelection,
+				initialDirectory: initialDirectory,
+				onDocumentsPicked: onDocumentsPicked
+			)
+			.ignoresSafeArea()
+		}
+		#endif
+	}
+}
+
 public struct FileImporterRepresentableView: UIViewControllerRepresentable {
 	public var allowedContentTypes: [UTType]
 	public var allowsMultipleSelection: Bool = false

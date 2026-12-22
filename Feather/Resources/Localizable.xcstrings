@@ -112,6 +112,16 @@
         }
       }
     },
+    "%@ Versions" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "버전 %@개"
+          }
+        }
+      }
+    },
     "%@." : {
       "localizations" : {
         "zh-Hans" : {
@@ -1240,6 +1250,16 @@
         }
       }
     },
+    "Add Apple ID" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple ID 추가"
+          }
+        }
+      }
+    },
     "Add repositories to find apps and get their updates." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2237,6 +2257,16 @@
         }
       }
     },
+    "App ID %@" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App ID %@"
+          }
+        }
+      }
+    },
     "App Store" : {
       "localizations" : {
         "ko" : {
@@ -2272,6 +2302,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "App Store账户"
+          }
+        }
+      }
+    },
+    "App Store Country" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Store 국가"
           }
         }
       }
@@ -2562,6 +2602,16 @@
         }
       }
     },
+    "Apple didn't return the version you picked. Try another version." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple이 선택한 버전을 내려주지 않았습니다. 다른 버전을 선택해 보세요."
+          }
+        }
+      }
+    },
     "Apple ID" : {
       "localizations" : {
         "ko" : {
@@ -2771,6 +2821,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apple服务器返回了HTTP %d。"
+          }
+        }
+      }
+    },
+    "Apps download with the checked Apple ID, from the App Store of its country. Add an Apple ID from another country to download apps sold only there." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "체크된 Apple ID로 그 계정 국가의 App Store에서 앱을 받습니다. 다른 국가에서만 판매하는 앱을 받으려면 그 국가의 Apple ID를 추가하세요."
+          }
+        }
+      }
+    },
+    "Apps download with your Apple ID, so they only download if they're also sold in your Apple ID's country." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다운로드는 Apple ID로 진행되므로, Apple ID 국가에서도 판매하는 앱만 받을 수 있습니다."
           }
         }
       }
@@ -3984,6 +4054,95 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "证书文件"
+          }
+        }
+      }
+    },
+    "Certificate Password" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كلمة المرور"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heslo"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passwort"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Password"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contraseña"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mot de passe"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kata Sandi"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Password"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "암호"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hasło"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пароль"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parola"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mật khẩu"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "密码"
           }
         }
       }
@@ -5425,6 +5584,50 @@
         }
       }
     },
+    "Country or code" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "국가 또는 코드"
+          }
+        }
+      }
+    },
+    "Crash Log" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crash Log"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "크래시 로그"
+          }
+        }
+      }
+    },
+    "Crash Report" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crash Report"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "크래시 리포트"
+          }
+        }
+      }
+    },
     "Create a Token" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5579,6 +5782,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "致谢"
+          }
+        }
+      }
+    },
+    "Current" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "현재"
           }
         }
       }
@@ -5977,6 +6197,29 @@
         }
       }
     },
+    "Decrypted, but these binaries are still encrypted: %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decrypted, but these binaries are still encrypted: %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "복호화했지만 다음 바이너리는 아직 암호화되어 있습니다: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已解密，但以下二进制文件仍处于加密状态：%@"
+          }
+        }
+      }
+    },
     "DecryptHelper is ready. Install it, then open it on your device." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6055,6 +6298,29 @@
         }
       }
     },
+    "Decrypting %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decrypting %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 복호화 중"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在解密 %@"
+          }
+        }
+      }
+    },
     "Decryption Complete" : {
       "localizations" : {
         "ko" : {
@@ -6122,6 +6388,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "解密失败：%@"
+          }
+        }
+      }
+    },
+    "Decryption Method" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decryption Method"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "복호화 방식"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解密方式"
+          }
+        }
+      }
+    },
+    "Decrypts inside Feather through the App Group." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decrypts inside Feather through the App Group."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Group을 통해 Feather 안에서 복호화합니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通过 App Group 在 Feather 内解密。"
           }
         }
       }
@@ -6609,6 +6921,23 @@
         }
       }
     },
+    "Details" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Details"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세부 정보"
+          }
+        }
+      }
+    },
     "Detecting Encryption" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6912,6 +7241,12 @@
             "value" : "이 파일을 다운로드하고 설치하시겠습니까?"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czy chcesz pobrać i zainstalować ten plik?"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6992,6 +7327,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "完成"
+          }
+        }
+      }
+    },
+    "Downgrade" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downgrade"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다운그레이드"
+          }
+        }
+      }
+    },
+    "Downgrade Feather" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downgrade Feather"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feather 다운그레이드"
           }
         }
       }
@@ -7925,6 +8294,29 @@
         }
       }
     },
+    "Encryption detected." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encryption detected."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "암호화가 감지되었습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "检测到加密。"
+          }
+        }
+      }
+    },
     "Encryption detected. DecryptHelper template required for on-device decryption." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -7944,29 +8336,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "检测到加密。设备端解密需要DecryptHelper模板。"
-          }
-        }
-      }
-    },
-    "Encryption detected. Use \"Prepare DecryptHelper\" to build the helper app." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Encryption detected. Use \"Prepare DecryptHelper\" to build the helper app."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "암호화가 감지되었습니다. \"DecryptHelper 준비\"를 눌러 헬퍼 앱을 만드세요."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "检测到加密。请使用“准备DecryptHelper”来构建辅助应用。"
           }
         }
       }
@@ -8308,6 +8677,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "输入软件源链接"
+          }
+        }
+      }
+    },
+    "Enter the App Store version ID of the build you want." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "받을 빌드의 App Store 버전 ID를 입력하세요."
           }
         }
       }
@@ -9525,6 +9904,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "即使Feather已关闭，也能通知你有新内容。"
+          }
+        }
+      }
+    },
+    "Feather Closed Unexpectedly" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feather Closed Unexpectedly"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feather가 예기치 않게 종료되었습니다"
+          }
+        }
+      }
+    },
+    "Feather crashed the last time it was open. Save the crash log or report it on GitHub so it can be fixed." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feather crashed the last time it was open. Save the crash log or report it on GitHub so it can be fixed."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지난번 사용 중에 Feather가 강제 종료되었습니다. 문제를 고칠 수 있도록 크래시 로그를 저장하거나 GitHub에 제보해 주세요."
           }
         }
       }
@@ -12039,6 +12452,23 @@
         }
       }
     },
+    "If this version keeps crashing, install an earlier release of Feather." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If this version keeps crashing, install an earlier release of Feather."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 버전에서 계속 강제 종료된다면 이전 릴리스의 Feather를 설치하세요."
+          }
+        }
+      }
+    },
     "Images and Icons" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -13337,6 +13767,23 @@
         }
       }
     },
+    "Install an Earlier Version" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Install an Earlier Version"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이전 버전 설치"
+          }
+        }
+      }
+    },
     "Install apps without a computer." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -13760,6 +14207,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "安装方式已更改"
+          }
+        }
+      }
+    },
+    "Installs a separate DecryptHelper app. Needs a pairing file, LocalDevVPN and Wi-Fi." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installs a separate DecryptHelper app. Needs a pairing file, LocalDevVPN and Wi-Fi."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "별도의 DecryptHelper 앱을 설치합니다. 페어링 파일, LocalDevVPN, Wi-Fi가 필요합니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "安装单独的 DecryptHelper 应用。需要配对文件、LocalDevVPN 和 Wi-Fi。"
           }
         }
       }
@@ -14496,6 +14966,16 @@
         }
       }
     },
+    "Latest (%@)" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최신 (%@)"
+          }
+        }
+      }
+    },
     "Learn more about how to setup a repository…" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -14844,6 +15324,33 @@
         }
       }
     },
+    "Loading releases..." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading releases..."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "릴리스 불러오는 중..."
+          }
+        }
+      }
+    },
+    "Loading versions..." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "버전 불러오는 중..."
+          }
+        }
+      }
+    },
     "Local Certificate" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -14997,10 +15504,39 @@
             "value" : "권한 병합"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scal uprawnienia"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "合并授权"
+          }
+        }
+      }
+    },
+    "Method" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Method"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "방식"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "方式"
           }
         }
       }
@@ -15434,6 +15970,16 @@
         }
       }
     },
+    "Name, App ID or link" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이름, App ID 또는 링크"
+          }
+        }
+      }
+    },
     "Network error: %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -15731,6 +16277,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "否"
+          }
+        }
+      }
+    },
+    "No App Group available. Sign Feather with a profile that has App Groups, or use DecryptHelper." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No App Group available. Sign Feather with a profile that has App Groups, or use DecryptHelper."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사용할 수 있는 App Group이 없습니다. App Group이 있는 프로파일로 Feather를 서명하거나 DecryptHelper를 사용하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有可用的 App Group。请使用包含 App Group 的描述文件签名 Feather，或改用 DecryptHelper。"
           }
         }
       }
@@ -16765,6 +17334,16 @@
         }
       }
     },
+    "None installs fastest. Exported IPAs are still compressed with Default so they stay small." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "없음이 설치가 가장 빠릅니다. 내보내는 IPA는 크기가 작도록 기본 수준으로 압축합니다."
+          }
+        }
+      }
+    },
     "Not Connected" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -16862,6 +17441,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "未安装"
+          }
+        }
+      }
+    },
+    "Not listed in this App Store" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 App Store에는 없는 앱"
           }
         }
       }
@@ -18296,95 +18885,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "비밀번호"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hasło"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Пароль"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Parola"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mật khẩu"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "密码"
-          }
-        }
-      }
-    },
-    "Certificate Password" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "كلمة المرور"
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Heslo"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Passwort"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Password"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Contraseña"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mot de passe"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kata Sandi"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Password"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "암호"
           }
         },
         "pl" : {
@@ -19913,6 +20413,23 @@
         }
       }
     },
+    "Reason" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reason"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "원인"
+          }
+        }
+      }
+    },
     "Recommended" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -20913,6 +21430,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "替换"
+          }
+        }
+      }
+    },
+    "Report" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "제보"
+          }
+        }
+      }
+    },
+    "Report on GitHub" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report on GitHub"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub에 제보"
+          }
+        }
+      }
+    },
+    "Reporting opens a new GitHub issue with the crash log filled in. If the log is too long for the link, attach the saved log file." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reporting opens a new GitHub issue with the crash log filled in. If the log is too long for the link, attach the saved log file."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "크래시 로그가 채워진 새 GitHub 이슈가 열립니다. 로그가 너무 길어 잘리면 저장한 로그 파일을 첨부해 주세요."
           }
         }
       }
@@ -22291,6 +22859,16 @@
         }
       }
     },
+    "Same as Apple ID" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple ID 국가와 같게"
+          }
+        }
+      }
+    },
     "SAP Assets" : {
       "localizations" : {
         "ko" : {
@@ -22518,6 +23096,23 @@
         }
       }
     },
+    "Save Log" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save Log"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로그 저장"
+          }
+        }
+      }
+    },
     "Saved Repositories" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -22605,6 +23200,7 @@
       }
     },
     "Search for apps to download and decrypt." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ko" : {
           "stringUnit" : {
@@ -22616,6 +23212,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "搜索要下载和解密的应用。"
+          }
+        }
+      }
+    },
+    "Search the %@ App Store by name, App ID, bundle ID or App Store link." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ App Store에서 이름, App ID, 번들 ID 또는 App Store 링크로 검색하세요."
           }
         }
       }
@@ -24364,83 +24970,6 @@
         }
       }
     },
-    "Signing Section" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "التوقيع"
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Podpis"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Signierung"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Signing"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Signature"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Menandatangani"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Firmando"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "서명"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Podpisywanie"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İmzalama"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ký"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "签名"
-          }
-        }
-      }
-    },
     "Signing Complete" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -24526,6 +25055,23 @@
         }
       }
     },
+    "Signing on Server..." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signing on Server..."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버에서 서명 중..."
+          }
+        }
+      }
+    },
     "Signing Options" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -24599,6 +25145,83 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "签名选项"
+          }
+        }
+      }
+    },
+    "Signing Section" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التوقيع"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podpis"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signierung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signing"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signature"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menandatangani"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Firmando"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서명"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podpisywanie"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İmzalama"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ký"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "签名"
           }
         }
       }
@@ -25785,6 +26408,16 @@
         }
       }
     },
+    "Switch to %@ and Retry" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 계정으로 바꿔서 다시 시도"
+          }
+        }
+      }
+    },
     "Tab Bar" : {
       "localizations" : {
         "ko" : {
@@ -26044,6 +26677,16 @@
         }
       }
     },
+    "The App Store can't offer this app to your Apple ID right now (failure %@)." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지금은 App Store가 이 Apple ID에 이 앱을 제공할 수 없습니다(실패 %@)."
+          }
+        }
+      }
+    },
     "The App Store didn't grant a license for this app." : {
       "localizations" : {
         "ko" : {
@@ -26177,6 +26820,23 @@
         }
       }
     },
+    "The certificate files couldn't be found. Import the certificate again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The certificate files couldn't be found. Import the certificate again."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "인증서 파일을 찾을 수 없습니다. 인증서를 다시 가져오세요."
+          }
+        }
+      }
+    },
     "The certificate files will be removed. You'll need the original .p12 and provisioning profile to add it again." : {
       "localizations" : {
         "ko" : {
@@ -26258,6 +26918,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "数据库、证书文件、设置和账户将使用此密码加密，应用文件不会加密。没有密码将无法恢复备份。"
+          }
+        }
+      }
+    },
+    "The downloaded file was damaged and has been deleted. Try again." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "받은 파일이 손상되어 삭제했습니다. 다시 시도하세요."
           }
         }
       }
@@ -26845,6 +27515,16 @@
         }
       }
     },
+    "This app is from the %1$@ App Store, but your Apple ID is from %2$@. Download it with an Apple ID from %1$@." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 앱은 %1$@ App Store 앱이지만 Apple ID는 %2$@ 계정입니다. %1$@ Apple ID로 다운로드하세요."
+          }
+        }
+      }
+    },
     "This app is not encrypted." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -26887,6 +27567,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此应用仍受App Store加密，签名后将无法打开。请改用已解密的IPA。"
+          }
+        }
+      }
+    },
+    "This app isn't sold in the %@ App Store your Apple ID uses. Download it with an Apple ID from a country that sells it." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 앱은 Apple ID가 사용하는 %@ App Store에서 판매하지 않습니다. 이 앱을 판매하는 국가의 Apple ID로 다운로드하세요."
           }
         }
       }
@@ -27369,6 +28059,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이 옵션은 선택한 권한을 서명 중인 앱에 포함된 권한과 병합합니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta opcja scala uprawnienia z tymi, które są już osadzone w podpisywanej aplikacji."
           }
         },
         "zh-Hans" : {
@@ -28122,6 +28818,16 @@
         }
       }
     },
+    "Unknown Version" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "알 수 없는 버전"
+          }
+        }
+      }
+    },
     "Until then, Fully Local can't install apps. You can finish setup or switch to Semi Local in Settings › Installation." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -28445,6 +29151,16 @@
         }
       }
     },
+    "Use" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사용"
+          }
+        }
+      }
+    },
     "Use at least %lld characters." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -28578,6 +29294,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "验证"
+          }
+        }
+      }
+    },
+    "Verifying download..." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다운로드 확인 중..."
           }
         }
       }
@@ -28799,6 +29525,26 @@
         }
       }
     },
+    "Version ID" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "버전 ID"
+          }
+        }
+      }
+    },
+    "Version or ID" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "버전 또는 ID"
+          }
+        }
+      }
+    },
     "View Entitlements" : {
       "comment" : "Certificate listed entitlements",
       "extractionState" : "manual",
@@ -28867,6 +29613,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "查看授权"
+          }
+        }
+      }
+    },
+    "View Log" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View Log"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로그 보기"
           }
         }
       }
@@ -29449,6 +30212,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的App Store会话已过期。请在“设置”中重新登录。（失败代码%@）"
+          }
+        }
+      }
+    },
+    "Your certificate, its password and the chosen version are sent to signer.waterwave.space, which signs that release of Feather and returns an install link. Nothing is signed on this device." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your certificate, its password and the chosen version are sent to signer.waterwave.space, which signs that release of Feather and returns an install link. Nothing is signed on this device."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "인증서와 비밀번호, 선택한 버전이 signer.waterwave.space로 전송되며, 서버가 해당 릴리스의 Feather를 서명한 뒤 설치 링크를 돌려줍니다. 이 기기에서는 서명하지 않습니다."
           }
         }
       }
