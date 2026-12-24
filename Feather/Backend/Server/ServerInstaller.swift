@@ -18,7 +18,7 @@ import OSLog
 // MARK: - Class
 class ServerInstaller: Identifiable, ObservableObject {
 	let id = UUID()
-	let port = Int.random(in: 4000...8000)
+	private(set) var port = 0
 	let serverMethod = UserDefaults.standard.integer(forKey: "Feather.serverMethod")
 	private var _needsShutdown = false
 	
@@ -26,14 +26,13 @@ class ServerInstaller: Identifiable, ObservableObject {
 	var app: AppInfoPresentable
 	@ObservedObject var viewModel: InstallerStatusViewModel
 	private var _server: Application?
+	/// Why the server couldn't be started, nil when it's running.
+	private(set) var startError: Error?
 
-	init(app: AppInfoPresentable, viewModel: InstallerStatusViewModel) throws {
+	init(app: AppInfoPresentable, viewModel: InstallerStatusViewModel) {
 		self.app = app
 		self.viewModel = viewModel
-		try _setup()
-		try _configureRoutes()
-		try _server?.server.start()
-		_needsShutdown = true
+		_start()
 	}
 	
 	deinit {
@@ -47,8 +46,25 @@ class ServerInstaller: Identifiable, ObservableObject {
 		try? FileManager.default.removeItem(at: packageUrl.deletingLastPathComponent())
 	}
 	
-	private func _setup() throws {
-		self._server = try? setupApp(port: port)
+	/// The port is picked at random and may be taken, so a few are tried.
+	private func _start() {
+		for _ in 0..<5 {
+			port = Int.random(in: 4000...8000)
+			do {
+				let server = try setupApp(port: port)
+				_server = server
+				try _configureRoutes()
+				try server.server.start()
+				_needsShutdown = true
+				startError = nil
+				return
+			} catch {
+				Logger.install.error("Server didn't start on port \(self.port): \(String(describing: error), privacy: .public)")
+				_server?.shutdown()
+				_server = nil
+				startError = error
+			}
+		}
 	}
 		
 	private func _configureRoutes() throws {

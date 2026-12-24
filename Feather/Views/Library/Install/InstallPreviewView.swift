@@ -36,7 +36,7 @@ struct InstallPreviewView: View {
 		self.appUrl = appUrl
 		let viewModel = InstallerStatusViewModel(isIdevice: UserDefaults.standard.integer(forKey: "Feather.installationMethod") == 1)
 		self._viewModel = StateObject(wrappedValue: viewModel)
-		self._installer = StateObject(wrappedValue: try! ServerInstaller(app: app, viewModel: viewModel))
+		self._installer = StateObject(wrappedValue: ServerInstaller(app: app, viewModel: viewModel))
 	}
 	
 	// MARK: Body
@@ -208,6 +208,16 @@ struct InstallPreviewView: View {
 			!LocalCertificateAuthority.isTrusted()
 		{
 			_showUntrustedCertificate()
+			return
+		}
+
+		// only installs served from this device need the server
+		if !isSharing, !installsThroughServer, _installationMethod == 0, let error = installer.startError {
+			UIAlertController.showAlertWithOk(
+				title: .localized("Install"),
+				message: "설치용 서버를 시작하지 못했습니다.\n\(String(describing: error))",
+				action: { dismiss() }
+			)
 			return
 		}
 

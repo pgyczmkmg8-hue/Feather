@@ -831,7 +831,10 @@ extension RemoteControlServer {
 		}
 
 		let viewModel = InstallerStatusViewModel(isIdevice: false)
-		let installer = try ServerInstaller(app: app, viewModel: viewModel)
+		let installer = ServerInstaller(app: app, viewModel: viewModel)
+		if let error = installer.startError {
+			throw error
+		}
 		let handler = ArchiveHandler(app: app, viewModel: viewModel)
 
 		_backgroundInstalls[uuid] = installer

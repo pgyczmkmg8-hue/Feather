@@ -69,7 +69,8 @@ class DownloadManager: NSObject, ObservableObject {
 	override init() {
 		super.init()
 		let configuration = URLSessionConfiguration.default
-		_session = URLSession(configuration: configuration, delegate: self, delegateQueue: nil)
+		// callbacks read `downloads` and `Download.task`, which only the main thread changes
+		_session = URLSession(configuration: configuration, delegate: self, delegateQueue: .main)
 	}
 	
 	func startDownload(
