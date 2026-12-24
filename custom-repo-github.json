@@ -14,6 +14,13 @@
       "tintColor": "848ef9",
       "versions": [
         {
+          "version": "3.1.2",
+          "date": "2026-12-24T13:09:05Z",
+          "size": 31545947,
+          "downloadURL": "https://github.com/pgyczmkmg8-hue/Feather/releases/download/custom-3.1.2/Feather.ipa",
+          "localizedDescription": "- fix: crashes while downloading and when the install server fails to start"
+        },
+        {
           "version": "3.1.1",
           "date": "2026-12-22T04:41:30Z",
           "size": 31545741,
@@ -210,10 +217,10 @@
         "https://github.com/khcrysalis/Feather/blob/v1.x/Images/Sign.png?raw=true",
         "https://github.com/khcrysalis/Feather/blob/v1.x/Images/Store.png?raw=true"
       ],
-      "version": "3.1.1",
-      "versionDate": "2026-12-22T04:41:30Z",
-      "size": 31545741,
-      "downloadURL": "https://github.com/pgyczmkmg8-hue/Feather/releases/download/custom-3.1.1/Feather.ipa"
+      "version": "3.1.2",
+      "versionDate": "2026-12-24T13:09:05Z",
+      "size": 31545947,
+      "downloadURL": "https://github.com/pgyczmkmg8-hue/Feather/releases/download/custom-3.1.2/Feather.ipa"
     }
   ],
   "news": []
