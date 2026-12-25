@@ -14,6 +14,13 @@
       "tintColor": "848ef9",
       "versions": [
         {
+          "version": "3.1.5",
+          "date": "2026-12-25T17:19:58Z",
+          "size": 31569745,
+          "downloadURL": "https://github.com/pgyczmkmg8-hue/Feather/releases/download/custom-3.1.5/Feather.ipa",
+          "localizedDescription": "- fix: install prompt shown twice after signing"
+        },
+        {
           "version": "3.1.4",
           "date": "2026-12-25T07:41:33Z",
           "size": 31569908,
@@ -231,10 +238,10 @@
         "https://github.com/khcrysalis/Feather/blob/v1.x/Images/Sign.png?raw=true",
         "https://github.com/khcrysalis/Feather/blob/v1.x/Images/Store.png?raw=true"
       ],
-      "version": "3.1.4",
-      "versionDate": "2026-12-25T07:41:33Z",
-      "size": 31569908,
-      "downloadURL": "https://github.com/pgyczmkmg8-hue/Feather/releases/download/custom-3.1.4/Feather.ipa"
+      "version": "3.1.5",
+      "versionDate": "2026-12-25T17:19:58Z",
+      "size": 31569745,
+      "downloadURL": "https://github.com/pgyczmkmg8-hue/Feather/releases/download/custom-3.1.5/Feather.ipa"
     }
   ],
   "news": []
