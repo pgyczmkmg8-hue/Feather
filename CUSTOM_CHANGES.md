@@ -35,6 +35,7 @@
 | 화면을 띄우는 `AnyApp.id` 고정 (앱이 삭제되면 `id`가 매번 바뀌던 문제) | `Storage+Shared.swift` |
 | 서명: 팀 ID가 없는 프로필에서 죽지 않음, 바이너리 plist의 Watch 확장 ID 변경, 고른 dylib을 옮기지 않고 복사(재시도 가능) | `SigningHandler.swift`, `TweakHandler.swift` |
 | 알림이 다른 화면과 겹쳐 뜨지 못하면 서명·가져오기가 영원히 멈추던 문제 | `Storage+Shared.swift`의 `_askToReplace`, `VerificationWarningView.swift` |
+| 서명 직후 설치 팝업이 두 번 뜨던 문제 (`onAppear`가 두 번 불림) | `InstallPreviewView.swift`의 `_hasStartedInstall` |
 | 소스 가져오기: 결과 누락과 끝나지 않는 로딩 수정 | `SourcesAddView.swift` |
 | 원본 자동 동기화 | GitHub: `.github/workflows/sync_upstream.yml`이 매일 GitHub `main`에 머지한다(GitLab에서는 돌지 않는다). 로컬: `tools/sync-upstream.sh`(GitLab과 GitHub에 push). GitHub가 먼저 머지했다면 `git fetch github && git merge github/main` 한 뒤 양쪽에 push한다 |
 | 우리 릴리즈 | `tools/release-custom.sh` (GitLab에 `glab release create`로 올리고 `custom-repo.json`·`custom-repo-github.json`을 갱신. 이어서 `tools/mirror-github.sh`가 GitHub에 `main`·태그·릴리즈(IPA)를 미러링하며, 실패해도 경고만 한다. 태그 `custom-<버전>`, `v*` 태그는 쓰지 않는다) |

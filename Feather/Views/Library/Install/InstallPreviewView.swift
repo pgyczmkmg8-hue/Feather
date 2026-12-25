@@ -21,6 +21,7 @@ struct InstallPreviewView: View {
 	@State private var _isWebviewPresenting = false
 	@State private var progressTask: Task<Void, Never>?
 	@State private var _stallTask: Task<Void, Never>?
+	@State private var _hasStartedInstall = false
 	
 	var app: AppInfoPresentable
 	private var _taskId: String { "FeatherInstall_\(app.uuid ?? "")" }
@@ -128,6 +129,10 @@ struct InstallPreviewView: View {
 				goal: .localized("Install Complete"),
 				stages: [.localized("Packaging"), .localized("Installing")]
 			)
+			
+			// right after the signing screen closes this appears, disappears and appears again, which asked to install twice
+			guard !_hasStartedInstall else { return }
+			_hasStartedInstall = true
 			_install()
 		}
 		
