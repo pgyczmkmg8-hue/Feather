@@ -78,6 +78,11 @@ extension ServerInstaller {
 			var ptr = ifaddr
 			while ptr != nil {
 				let interface = ptr!.pointee
+				// some interfaces (VPN tunnels, for one) have no address
+				guard interface.ifa_addr != nil else {
+					ptr = interface.ifa_next
+					continue
+				}
 				let addrFamily = interface.ifa_addr.pointee.sa_family
 				
 				if addrFamily == UInt8(AF_INET) {

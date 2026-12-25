@@ -22,6 +22,8 @@ final class SourcesViewModel: ObservableObject {
 	@Published var sources: [AltSource: ASRepository] = [:]
 	@Published var errors: [AltSource: Error] = [:]
 	
+	/// `AltSource` belongs to the main queue, so only its URL goes into the tasks.
+	@MainActor
 	func fetchSources(_ sources: some Collection<AltSource>, refresh: Bool = false, batchSize: Int = 4) async {
 		guard isFinished else { return }
 		
@@ -35,47 +37,46 @@ final class SourcesViewModel: ObservableObject {
 		
 		let sourcesArray = Array(sources)
 		
-		await MainActor.run {
-			for source in sourcesArray {
-				self.sources[source] = nil
-				self.errors[source] = nil
-			}
+		for source in sourcesArray {
+			self.sources[source] = nil
+			self.errors[source] = nil
 		}
+		
+		let dataService = _dataService
 		
 		for startIndex in stride(from: 0, to: sourcesArray.count, by: batchSize) {
 			let endIndex = min(startIndex + batchSize, sourcesArray.count)
-			let batch = sourcesArray[startIndex..<endIndex]
+			let batch = Array(sourcesArray[startIndex..<endIndex])
+			let urls = batch.map(\.sourceURL)
 			
-			let batchResults = await withTaskGroup(of: (AltSource, RepositoryDataHandler).self, returning: [(AltSource, RepositoryDataHandler)].self) { group in
-				for source in batch {
+			let batchResults = await withTaskGroup(of: (Int, RepositoryDataHandler).self, returning: [(Int, RepositoryDataHandler)].self) { group in
+				for (index, url) in urls.enumerated() {
 					group.addTask {
-						guard let url = source.sourceURL else {
-							return (source, .failure(URLError(.badURL)))
+						guard let url else {
+							return (index, .failure(URLError(.badURL)))
 						}
 						
 						return await withCheckedContinuation { continuation in
-							self._dataService.fetch(from: url) { (result: RepositoryDataHandler) in
-								continuation.resume(returning: (source, result))
+							dataService.fetch(from: url) { (result: RepositoryDataHandler) in
+								continuation.resume(returning: (index, result))
 							}
 						}
 					}
 				}
 				
-				var results = [(AltSource, RepositoryDataHandler)]()
+				var results = [(Int, RepositoryDataHandler)]()
 				for await result in group {
 					results.append(result)
 				}
 				return results
 			}
 			
-			await MainActor.run {
-				for (source, result) in batchResults {
-					switch result {
-					case .success(let repo):
-						self.sources[source] = repo
-					case .failure(let error):
-						self.errors[source] = error
-					}
+			for (index, result) in batchResults {
+				switch result {
+				case .success(let repo):
+					self.sources[batch[index]] = repo
+				case .failure(let error):
+					self.errors[batch[index]] = error
 				}
 			}
 		}

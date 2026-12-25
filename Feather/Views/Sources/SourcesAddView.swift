@@ -89,8 +89,8 @@ struct SourcesAddView: View {
 							)
 							return
 						}
-						UIPasteboard.general.string = sources.map {
-							$0.sourceURL!.absoluteString
+						UIPasteboard.general.string = sources.compactMap {
+							$0.sourceURL?.absoluteString
 						}.joined(separator: "\n")
 						UIAlertController.showAlertWithOk(
 							title: .localized("Success"),
@@ -187,11 +187,12 @@ struct SourcesAddView: View {
 		_ code: String?,
 		competion: @escaping () -> Void
 	) {
-		guard let code else { return }
-		
-		let handler = ASDeobfuscator(with: code)
-		let repoUrls = handler.decode().compactMap { URL(string: $0) }
-		guard !repoUrls.isEmpty else { return }
+		let repoUrls = code.map { ASDeobfuscator(with: $0).decode().compactMap { URL(string: $0) } } ?? []
+		guard !repoUrls.isEmpty else {
+			_isImporting = false
+			UIAlertController.showAlertWithOk(title: .localized("Error"), message: "클립보드에 가져올 소스 주소가 없습니다.")
+			return
+		}
 		
 		Task {
 			let fetched = await _concurrentFetchRepositories(from: repoUrls)
@@ -209,32 +210,31 @@ struct SourcesAddView: View {
 	private func _concurrentFetchRepositories(
 		from urls: [URL]
 	) async -> [(url: URL, data: ASRepository)] {
-		var results: [(url: URL, data: ASRepository)] = []
-		
 		let dataService = _dataService
 		
-		await withTaskGroup(of: Void.self) { group in
+		return await withTaskGroup(of: (url: URL, data: ASRepository)?.self) { group in
 			for url in urls {
 				group.addTask {
 					await withCheckedContinuation { continuation in
-						dataService.fetch<ASRepository>(from: url) { (result: RepositoryDataHandler) in
+						dataService.fetch(from: url) { (result: RepositoryDataHandler) in
 							switch result {
 							case .success(let repo):
-								Task { @MainActor in
-									results.append((url: url, data: repo))
-								}
+								continuation.resume(returning: (url: url, data: repo))
 							case .failure(let error):
 								Logger.misc.error("Failed to fetch \(url): \(error.localizedDescription)")
+								continuation.resume(returning: nil)
 							}
-							continuation.resume()
 						}
 					}
 				}
 			}
-			await group.waitForAll()
+			
+			var results: [(url: URL, data: ASRepository)] = []
+			for await result in group {
+				if let result { results.append(result) }
+			}
+			return results
 		}
-		
-		return results
 	}
 
 }

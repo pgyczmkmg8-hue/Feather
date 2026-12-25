@@ -32,7 +32,9 @@ struct LibraryInfoView: View {
 				
 				Section {
 					Button(.localized("Open in Files"), systemImage: "folder") {
-						UIApplication.open(Storage.shared.getUuidDirectory(for: app)!.toSharedDocumentsURL()!)
+						if let url = Storage.shared.getUuidDirectory(for: app)?.toSharedDocumentsURL() {
+							UIApplication.open(url)
+						}
 					}
 				}
 			}
@@ -134,7 +136,7 @@ extension LibraryInfoView {
 			}
 			NavigationLink(.localized("Entitlements")) {
 				if 
-					let path = Bundle(url: Storage.shared.getAppDirectory(for: app)!)?.executableURL?.path,
+					let path = Storage.shared.getAppDirectory(for: app).flatMap({ Bundle(url: $0) })?.executableURL?.path,
 					let data = LCGetMachOEntitlements(path),
 					let rawDict = (try? PropertyListSerialization.propertyList(
 						from: data,

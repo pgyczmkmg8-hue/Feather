@@ -142,8 +142,10 @@ class TweakHandler {
 		
 		destinationURL = destinationURL.appendingPathComponent(url.lastPathComponent)
 		
-		
-		try _fileManager.moveFileIfNeeded(from: url, to: destinationURL)
+		// copied, since the picked file is needed again when signing is retried
+		if !_fileManager.fileExists(atPath: destinationURL.path) {
+			try _fileManager.copyItem(at: url, to: destinationURL)
+		}
 		
 		guard let appexe = Bundle(url: _app)?.executableURL else {
 			return

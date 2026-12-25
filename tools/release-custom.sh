@@ -29,13 +29,14 @@ TAG="custom-$VERSION"
 echo "Building Feather $VERSION ($TAG)"
 
 # same steps as `make iphoneos`, with the version overridden
+# (not in TMPDIR: macOS deletes files there after a few days, which leaves a broken cache)
 rm -rf _build packages
 xcodebuild \
 	-project Feather.xcodeproj \
 	-scheme Feather \
 	-configuration Release \
 	-destination "generic/platform=iOS" \
-	-derivedDataPath "${TMPDIR:-/tmp}/Feather/custom" \
+	-derivedDataPath "$HOME/Library/Caches/Feather/custom" \
 	-skipPackagePluginValidation \
 	CODE_SIGNING_ALLOWED=NO \
 	ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES=NO \

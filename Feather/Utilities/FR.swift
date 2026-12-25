@@ -300,12 +300,13 @@ enum FR {
 			case .success(let data):
 				let id = data.id ?? url.absoluteString
 				
-				if !Storage.shared.sourceExists(id) {
-					Storage.shared.addSource(url, repository: data, id: id) { _ in
-						competion()
-					}
-				} else {
-					DispatchQueue.main.async {
+				// the context lives on the main queue
+				DispatchQueue.main.async {
+					if !Storage.shared.sourceExists(id) {
+						Storage.shared.addSource(url, repository: data, id: id) { _ in
+							competion()
+						}
+					} else {
 						UIAlertController.showAlertWithOk(title: .localized("Error"), message: .localized("Repository already added."))
 					}
 				}

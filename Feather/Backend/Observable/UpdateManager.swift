@@ -827,6 +827,8 @@ extension UpdateManager {
 
 			let work = Task { @MainActor in
 				await UpdateManager.shared.checkForUpdatesIfNeeded()
+				// the expiration handler has already completed it
+				guard !Task.isCancelled else { return }
 				task.setTaskCompleted(success: true)
 			}
 

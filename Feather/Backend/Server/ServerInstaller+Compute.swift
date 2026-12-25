@@ -39,11 +39,18 @@ extension ServerInstaller {
 	}
 	
 	var externalServerLink: String {
-		let baseUrl = "https://api.palera.in/genPlist?bundleid=\(app.identifier!)&name=\(app.name!)&version=\(app.version!)&fetchurl=\(self.payloadEndpoint.absoluteString)"
-		let encodedBaseUrl = baseUrl.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed)!
-		let finalEncodedUrl = encodedBaseUrl.addingPercentEncoding(withAllowedCharacters: .alphanumerics)!
+		func encode(_ value: String) -> String {
+			value.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? ""
+		}
 		
-		return finalEncodedUrl
+		let query = [
+			"bundleid=\(encode(app.identifier ?? ""))",
+			"name=\(encode(app.name ?? "App"))",
+			"version=\(encode(app.version ?? "1.0"))",
+			"fetchurl=\(payloadEndpoint.absoluteString)"
+		].joined(separator: "&")
+		
+		return encode("https://api.palera.in/genPlist?\(query)")
 	}
 
 	var iTunesLink: String {
@@ -118,10 +125,10 @@ extension ServerInstaller {
 				],
 			],
 			"metadata": [
-				"bundle-identifier": app.identifier,
-				"bundle-version": app.version,
+				"bundle-identifier": app.identifier ?? "",
+				"bundle-version": app.version ?? "1.0",
 				"kind": "software",
-				"title": app.name,
+				"title": app.name ?? "App",
 			],
 		],],
 	]}

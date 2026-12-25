@@ -270,6 +270,10 @@ extension VerificationWarningView {
 
 			UINotificationFeedbackGenerator().notificationOccurred(.warning)
 			presenter.present(hosting, animated: true)
+			// never came up, because another screen was coming up or closing
+			DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+				if hosting.presentingViewController == nil { decide(false) }
+			}
 		}
 	}
 }

@@ -49,6 +49,74 @@ enum GitLabToken {
 	}
 }
 
+// MARK: - Account
+/// What the token settings show.
+enum GitLabClient {
+	struct User: Decodable {
+		let username: String
+		let avatar_url: URL?
+	}
+
+	struct TokenInfo: Decodable {
+		let name: String?
+		let scopes: [String]?
+		let expires_at: String?
+	}
+
+	struct RateLimit {
+		let limit: Int
+		let remaining: Int
+		let reset: Date
+	}
+
+	enum Error: LocalizedError {
+		case invalidToken
+		case forbidden
+		case http(Int)
+
+		var errorDescription: String? {
+			switch self {
+			case .invalidToken: "토큰이 잘못됐거나 만료됐습니다."
+			case .forbidden: "토큰 권한이 부족합니다. read_api 권한이 있는지 확인하세요."
+			case .http(let status): "GitLab 오류 (HTTP \(status))"
+			}
+		}
+	}
+
+	static func user(token: String) async throws -> (user: User, rateLimit: RateLimit?) {
+		let (data, response) = try await _get("user", token: token)
+
+		func header(_ name: String) -> Int? {
+			response.value(forHTTPHeaderField: name).flatMap(Int.init)
+		}
+		var rateLimit: RateLimit?
+		if let limit = header("RateLimit-Limit"), let remaining = header("RateLimit-Remaining"), let reset = header("RateLimit-Reset") {
+			rateLimit = RateLimit(limit: limit, remaining: remaining, reset: Date(timeIntervalSince1970: TimeInterval(reset)))
+		}
+		return (try JSONDecoder().decode(User.self, from: data), rateLimit)
+	}
+
+	static func tokenInfo(token: String) async throws -> TokenInfo {
+		try JSONDecoder().decode(TokenInfo.self, from: try await _get("personal_access_tokens/self", token: token).0)
+	}
+
+	private static func _get(_ path: String, token: String) async throws -> (Data, HTTPURLResponse) {
+		var request = URLRequest(url: URL(string: "https://gitlab.com/api/v4/\(path)")!)
+		request.timeoutInterval = 30
+		request.cachePolicy = .reloadIgnoringLocalAndRemoteCacheData
+		request.setValue(token, forHTTPHeaderField: "PRIVATE-TOKEN")
+
+		let (data, response) = try await URLSession.shared.data(for: request)
+		guard let http = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }
+		switch http.statusCode {
+		case 200..<300: return (data, http)
+		case 401: throw Error.invalidToken
+		case 403: throw Error.forbidden
+		default: throw Error.http(http.statusCode)
+		}
+	}
+}
+
 // MARK: - Requests
 enum GitLabAuth {
 	private static let _host = "gitlab.com"

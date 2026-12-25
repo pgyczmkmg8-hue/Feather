@@ -97,9 +97,9 @@ struct InstallPreviewView: View {
 				
 				switch newStatus {
 				case .sendingPayload where !_installsThroughServer, .installing:
-					if progressTask == nil {
+					if progressTask == nil, let identifier = app.identifier {
 						progressTask = startInstallProgressPolling(
-							bundleID: app.identifier!,
+							bundleID: identifier,
 							viewModel: viewModel
 						)
 					}
@@ -249,9 +249,9 @@ struct InstallPreviewView: View {
 						await MainActor.run {
 							switch viewModel.status {
 							case .sendingPayload, .installing:
-								if progressTask == nil {
+								if progressTask == nil, let identifier = app.identifier {
 									progressTask = startInstallProgressPolling(
-										bundleID: app.identifier!,
+										bundleID: identifier,
 										viewModel: viewModel
 									)
 								}

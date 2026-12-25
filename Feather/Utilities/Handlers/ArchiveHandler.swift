@@ -86,10 +86,13 @@ final class ArchiveHandler: NSObject {
 	}
 	
 	func moveToArchive(_ package: URL, shouldOpen: Bool = false) async throws -> URL? {
-		let appendingString = "\(_app.name!)_\(_app.version!)_\(Int(Date().timeIntervalSince1970)).ipa"
+		// a slash in the name would be taken for a folder
+		let name = "\(_app.name ?? "App")_\(_app.version ?? "1.0")".replacingOccurrences(of: "/", with: "-")
+		let appendingString = "\(name)_\(Int(Date().timeIntervalSince1970)).ipa"
 		let dest = _fileManager.archives.appendingPathComponent(appendingString)
 		
-		try? _fileManager.moveItem(
+		try _fileManager.createDirectoryIfNeeded(at: _fileManager.archives)
+		try _fileManager.moveItem(
 			at: package,
 			to: dest
 		)

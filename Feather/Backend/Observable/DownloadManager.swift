@@ -83,7 +83,10 @@ class DownloadManager: NSObject, ObservableObject {
 		if let existingDownload = downloads.first(where: {
 			$0.url == url && ($0.sourceProvenance != nil) == requestHasSourceProvenance
 		}) {
-			resumeDownload(existingDownload)
+			// still running or being unpacked unless its task ended in an error, and a second task would leave the first one orphaned
+			if existingDownload.task?.error != nil {
+				resumeDownload(existingDownload)
+			}
 			return existingDownload
 		}
 		
@@ -193,8 +196,13 @@ class DownloadManager: NSObject, ObservableObject {
 
 extension DownloadManager: URLSessionDownloadDelegate {
 	
-	func handlePachageFile(url: URL, dl: Download) throws {
+	/// `temporaryDirectory` is deleted once the import ends.
+	func handlePachageFile(url: URL, dl: Download, temporaryDirectory: URL? = nil) throws {
 		FR.handlePackageFile(url, download: dl) { err in
+			if let temporaryDirectory {
+				try? FileManager.default.removeItem(at: temporaryDirectory)
+			}
+			
 			if let err {
 				self._fail(dl, with: err)
 				return
@@ -217,13 +225,18 @@ extension DownloadManager: URLSessionDownloadDelegate {
 		guard let download = getDownloadTask(by: downloadTask) else { return }
 		
 		let tempDirectory = FileManager.default.temporaryDirectory
-		let customTempDir = tempDirectory.appendingPathComponent("FeatherDownloads", isDirectory: true)
+		// one folder per download, since different apps are often served under the same file name
+		let customTempDir = tempDirectory
+			.appendingPathComponent("FeatherDownloads", isDirectory: true)
+			.appendingPathComponent(UUID().uuidString, isDirectory: true)
 		
 		do {
 			if
 				let response = downloadTask.response as? HTTPURLResponse,
 				!(200..<300).contains(response.statusCode)
 			{
+				if _retryWithoutToken(download, after: downloadTask, status: response.statusCode) { return }
+				
 				throw URLError(.badServerResponse, userInfo: [
 					NSLocalizedDescriptionKey: "HTTP \(response.statusCode) \(HTTPURLResponse.localizedString(forStatusCode: response.statusCode))"
 				])
@@ -238,7 +251,7 @@ extension DownloadManager: URLSessionDownloadDelegate {
 			try FileManager.default.removeFileIfNeeded(at: destinationURL)
 			try FileManager.default.moveItem(at: location, to: destinationURL)
 			
-			try handlePachageFile(url: destinationURL, dl: download)
+			try handlePachageFile(url: destinationURL, dl: download, temporaryDirectory: customTempDir)
 		} catch {
 			_fail(download, with: error)
 		}
@@ -305,6 +318,22 @@ extension DownloadManager {
 			return request
 		}
 		return URLRequest(url: url)
+	}
+
+	/// An expired token is refused even for public files, so those get one more try without it.
+	fileprivate func _retryWithoutToken(_ download: Download, after task: URLSessionTask, status: Int) -> Bool {
+		guard
+			[401, 403, 404].contains(status),
+			let request = task.originalRequest,
+			request.value(forHTTPHeaderField: "PRIVATE-TOKEN") != nil || request.value(forHTTPHeaderField: "Authorization") != nil
+		else {
+			return false
+		}
+		
+		let retry = _session.downloadTask(with: download.url)
+		download.task = retry
+		retry.resume()
+		return true
 	}
 
 	/// Downloads get handed off to signed storage URLs, which must not receive our credentials.

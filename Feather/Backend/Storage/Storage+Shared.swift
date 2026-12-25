@@ -82,24 +82,49 @@ extension Storage {
 			guard !Self._isAskingToReplace, let presenter = UIApplication.topViewController() else { return }
 			Self._isAskingToReplace = true
 
-			let shouldReplace = await withCheckedContinuation { continuation in
-				UIAlertController.showAlert(
-					presenter,
-					title: .localized("Replace Older Versions?"),
-					message: .localized("Older copies of this app will be deleted whenever a newer one is added. You can change this later in Archive & Compression settings."),
-					actions: [
-						UIAlertAction(title: .localized("Keep"), style: .cancel) { _ in continuation.resume(returning: false) },
-						UIAlertAction(title: .localized("Replace"), style: .destructive) { _ in continuation.resume(returning: true) }
-					]
-				)
-			}
-
+			let answer = await _askToReplace(on: presenter)
 			Self._isAskingToReplace = false
-			defaults.set(shouldReplace, forKey: "Feather.replaceAppsOnUpdate")
-			guard shouldReplace else { return }
+			// never shown or taken down with its screen, so ask again next time
+			guard let answer else { return }
+			defaults.set(answer, forKey: "Feather.replaceAppsOnUpdate")
+			guard answer else { return }
 		}
 
 		apps.forEach(deleteApp(for:))
+	}
+
+	/// Nil when the alert went away without an answer, which happens when another screen comes up or closes at the same time.
+	@MainActor
+	private func _askToReplace(on presenter: UIViewController) async -> Bool? {
+		await withCheckedContinuation { continuation in
+			var didResume = false
+			func resume(_ value: Bool?) {
+				guard !didResume else { return }
+				didResume = true
+				continuation.resume(returning: value)
+			}
+
+			let alert = UIAlertController(
+				title: .localized("Replace Older Versions?"),
+				message: .localized("Older copies of this app will be deleted whenever a newer one is added. You can change this later in Archive & Compression settings."),
+				preferredStyle: .alert
+			)
+			alert.addAction(UIAlertAction(title: .localized("Keep"), style: .cancel) { _ in resume(false) })
+			alert.addAction(UIAlertAction(title: .localized("Replace"), style: .destructive) { _ in resume(true) })
+			presenter.present(alert, animated: true)
+
+			func watch() {
+				DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+					guard !didResume else { return }
+					if alert.presentingViewController == nil {
+						resume(nil)
+					} else {
+						watch()
+					}
+				}
+			}
+			watch()
+		}
 	}
 
 	func getCertificate(from app: AppInfoPresentable) -> CertificatePair? {
@@ -116,9 +141,15 @@ struct AnyApp: Identifiable {
 	var archive: Bool = false
 	var signAndInstall: Bool = false
 	var remoteSigning: Bool = false
+	/// Read once: a deleted app has no uuid anymore, and an id that changes makes SwiftUI present the screen again.
+	let id: String
 
-	var id: String {
-		base.uuid ?? UUID().uuidString
+	init(base: AppInfoPresentable, archive: Bool = false, signAndInstall: Bool = false, remoteSigning: Bool = false) {
+		self.base = base
+		self.archive = archive
+		self.signAndInstall = signAndInstall
+		self.remoteSigning = remoteSigning
+		self.id = base.uuid ?? UUID().uuidString
 	}
 }
 
