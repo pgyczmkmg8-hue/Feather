@@ -14,6 +14,13 @@
       "tintColor": "848ef9",
       "versions": [
         {
+          "version": "3.1.3",
+          "date": "2026-12-25T07:25:59Z",
+          "size": 31545710,
+          "downloadURL": "https://gitlab.com/Yami_Q_Ray/Feather/-/releases/custom-3.1.3/downloads/Feather.ipa",
+          "localizedDescription": "- fix: crash when the signing screen closes after its library row was deleted"
+        },
+        {
           "version": "3.1.2",
           "date": "2026-12-24T13:09:05Z",
           "size": 31545947,
@@ -217,10 +224,10 @@
         "https://github.com/khcrysalis/Feather/blob/v1.x/Images/Sign.png?raw=true",
         "https://github.com/khcrysalis/Feather/blob/v1.x/Images/Store.png?raw=true"
       ],
-      "version": "3.1.2",
-      "versionDate": "2026-12-24T13:09:05Z",
-      "size": 31545947,
-      "downloadURL": "https://gitlab.com/Yami_Q_Ray/Feather/-/releases/custom-3.1.2/downloads/Feather.ipa"
+      "version": "3.1.3",
+      "versionDate": "2026-12-25T07:25:59Z",
+      "size": 31545710,
+      "downloadURL": "https://gitlab.com/Yami_Q_Ray/Feather/-/releases/custom-3.1.3/downloads/Feather.ipa"
     }
   ],
   "news": []
