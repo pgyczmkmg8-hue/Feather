@@ -266,8 +266,8 @@ struct LibraryView: View {
 					.presentationDragIndicator(.visible)
 			}
 			.fullScreenCover(item: $_selectedSigningAppPresenting) { app in
+				// no zoom transition: signing can delete the source row, and morphing back to it crashes
 				SigningView(app: app.base, signAndInstall: app.signAndInstall, remoteSigning: app.remoteSigning)
-					.compatNavigationTransition(id: app.base.uuid ?? "", ns: _namespace)
 			}
 			.sheet(item: $_selectedDecryptAppPresenting) { app in
 				DecryptView(app: app.base)

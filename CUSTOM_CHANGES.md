@@ -27,6 +27,7 @@
 | 설정 화면의 "GitLab 저장소"·"GitHub 저장소" 링크 | `SettingsView.swift`의 `_gitlabUrl`·`_githubUrl`과 `_feedback()`의 버튼 |
 | 팅김 수정: 다운로드 콜백을 메인 큐에서 받음 (`downloads`·`task` 동시 접근) | `DownloadManager.swift`의 `delegateQueue: .main` |
 | 팅김 수정: 설치 서버가 안 뜨면 포트를 바꿔 재시도하고, 실패해도 `try!`로 죽지 않고 알림 | `ServerInstaller.swift`의 `_start`·`startError`, `InstallPreviewView.swift`, `RemoteControlServer.swift`의 `startError` 확인 |
+| 팅김 수정: 서명 화면의 확대 전환 제거 (서명 후 원본 행이 삭제되면 `Cannot morph from a view that is not in the hierarchy`) | `LibraryView.swift`의 `SigningView` `fullScreenCover` |
 | 원본 자동 동기화 | GitHub: `.github/workflows/sync_upstream.yml`이 매일 GitHub `main`에 머지한다(GitLab에서는 돌지 않는다). 로컬: `tools/sync-upstream.sh`(GitLab과 GitHub에 push). GitHub가 먼저 머지했다면 `git fetch github && git merge github/main` 한 뒤 양쪽에 push한다 |
 | 우리 릴리즈 | `tools/release-custom.sh` (GitLab에 `glab release create`로 올리고 `custom-repo.json`·`custom-repo-github.json`을 갱신. 이어서 `tools/mirror-github.sh`가 GitHub에 `main`·태그·릴리즈(IPA)를 미러링하며, 실패해도 경고만 한다. 태그 `custom-<버전>`, `v*` 태그는 쓰지 않는다) |
 | 원본 `update_repo` 워크플로가 우리 릴리즈에 돌지 않게 | `.github/workflows/update_repo.yml`의 job `if: startsWith(…, 'v')` |
