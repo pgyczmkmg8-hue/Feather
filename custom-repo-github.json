@@ -14,6 +14,13 @@
       "tintColor": "848ef9",
       "versions": [
         {
+          "version": "3.1.7",
+          "date": "2026-12-27T05:07:48Z",
+          "size": 31587192,
+          "downloadURL": "https://github.com/pgyczmkmg8-hue/Feather/releases/download/custom-3.1.7/Feather.ipa",
+          "localizedDescription": "- feat: per-app identifier and certificate rules on the signing screen"
+        },
+        {
           "version": "3.1.6",
           "date": "2026-12-27T04:46:14Z",
           "size": 31569726,
@@ -245,10 +252,10 @@
         "https://github.com/khcrysalis/Feather/blob/v1.x/Images/Sign.png?raw=true",
         "https://github.com/khcrysalis/Feather/blob/v1.x/Images/Store.png?raw=true"
       ],
-      "version": "3.1.6",
-      "versionDate": "2026-12-27T04:46:14Z",
-      "size": 31569726,
-      "downloadURL": "https://github.com/pgyczmkmg8-hue/Feather/releases/download/custom-3.1.6/Feather.ipa"
+      "version": "3.1.7",
+      "versionDate": "2026-12-27T05:07:48Z",
+      "size": 31587192,
+      "downloadURL": "https://github.com/pgyczmkmg8-hue/Feather/releases/download/custom-3.1.7/Feather.ipa"
     }
   ],
   "news": []
