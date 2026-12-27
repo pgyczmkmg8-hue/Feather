@@ -93,5 +93,8 @@ git commit -q -m "chore: custom release $VERSION"
 git push -q origin main
 echo "Published $TAG: $URL"
 
+sh tools/export-ipa.sh "$VERSION" packages/Feather.ipa ||
+	echo "warning: could not put the IPA in iCloud Drive; run: sh tools/export-ipa.sh $VERSION" >&2
+
 sh tools/mirror-github.sh "$TAG" packages/Feather.ipa ||
 	echo "warning: the GitHub mirror failed; after fixing the cause run: sh tools/mirror-github.sh $TAG" >&2

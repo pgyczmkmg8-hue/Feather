@@ -17,19 +17,25 @@ struct ConfigurationDictAddView: View {
 	@State private var _showOverrideAlert = false
 	
 	var saveButtonDisabled: Bool {
-		_newKey.isEmpty || _newValue.isEmpty
+		_trim(_newKey).isEmpty || _trim(_newValue).isEmpty
 	}
 	
 	@Binding var dataDict: [String: String]
+	
+	// pasted values often end in a space, which would never match
+	private func _trim(_ value: String) -> String {
+		value.trimmingCharacters(in: .whitespacesAndNewlines)
+	}
 	
 	// MARK: Body
 	var body: some View {
 		NBList(.localized("New")) {
 			Section {
-				TextField(.localized("Value"), text: $_newKey)
-				TextField(.localized("Replacement"), text: $_newValue)
+				TextField(text: $_newKey) { Text(verbatim: "원래 값") }
+				TextField(text: $_newValue) { Text(verbatim: "바꿀 값") }
 			}
-			.autocapitalization(.none)
+			.textInputAutocapitalization(.never)
+			.autocorrectionDisabled()
 		}
 		.toolbar {
 			NBToolbarButton(
@@ -38,7 +44,7 @@ struct ConfigurationDictAddView: View {
 				placement: .confirmationAction,
 				isDisabled: saveButtonDisabled
 			) {
-				dataDict[_newKey] = _newValue
+				dataDict[_trim(_newKey)] = _trim(_newValue)
 				OptionsManager.shared.saveOptions()
 				dismiss()
 			}

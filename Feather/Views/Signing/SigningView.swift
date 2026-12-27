@@ -16,6 +16,7 @@ struct SigningView: View {
 	
 	@State private var _temporaryOptions: Options = OptionsManager.shared.options
 	@State private var _temporaryCertificate: Int
+	@State private var _hasAppliedRules = false
 	@State private var _isAltPickerPresenting = false
 	@State private var _isFilePickerPresenting = false
 	@State private var _isImagePickerPresenting = false
@@ -110,6 +111,7 @@ struct SigningView: View {
 					placement: .topBarTrailing
 				) {
 					_temporaryOptions = OptionsManager.shared.options
+					_applyRules()
 					appIcon = nil
 				}
 			}
@@ -142,35 +144,50 @@ struct SigningView: View {
 			}
 		}
 		.onAppear {
-			// ppq protection
-			if
-				_optionsManager.options.ppqProtection,
-				let identifier = app.identifier,
-				let cert = _selectedCert(),
-				cert.ppQCheck
-			{
-				_temporaryOptions.appIdentifier = "\(identifier).\(_optionsManager.options.ppqString)"
-			}
-			
-			if
-				let currentBundleId = app.identifier,
-				let newBundleId = _temporaryOptions.identifiers[currentBundleId]
-			{
-				_temporaryOptions.appIdentifier = newBundleId
-			}
-			
-			if
-				let currentName = app.name,
-				let newName = _temporaryOptions.displayNames[currentName]
-			{
-				_temporaryOptions.appName = newName
-			}
+			// it can appear twice, and must not undo what was picked by hand
+			guard !_hasAppliedRules else { return }
+			_hasAppliedRules = true
+			_applyRules()
 		}
 	}
 }
 
 // MARK: - Extension: View
 extension SigningView {
+	/// The saved certificate, the PPQ suffix it may need, then the saved identifier and name for this app, which win over the suffix.
+	private func _applyRules() {
+		if
+			let uuid = _temporaryOptions.certificateUUID(for: app.identifier),
+			let index = certificates.firstIndex(where: { $0.uuid == uuid })
+		{
+			_temporaryCertificate = index
+		}
+		
+		// ppq protection
+		if
+			_optionsManager.options.ppqProtection,
+			let identifier = app.identifier,
+			let cert = _selectedCert(),
+			cert.ppQCheck
+		{
+			_temporaryOptions.appIdentifier = "\(identifier).\(_optionsManager.options.ppqString)"
+		}
+		
+		if
+			let currentBundleId = app.identifier,
+			let newBundleId = _temporaryOptions.identifiers[currentBundleId]
+		{
+			_temporaryOptions.appIdentifier = newBundleId
+		}
+		
+		if
+			let currentName = app.name,
+			let newName = _temporaryOptions.displayNames[currentName]
+		{
+			_temporaryOptions.appName = newName
+		}
+	}
+	
 	@ViewBuilder
 	private func _customizationOptions(for app: AppInfoPresentable) -> some View {
 		NBSection(.localized("Customization")) {
@@ -189,6 +206,8 @@ extension SigningView {
 			
 			_infoCell(.localized("Name"), desc: _temporaryOptions.appName ?? app.name) {
 				SigningPropertiesView(
+					ruleKey: app.name,
+					rules: \.displayNames,
 					title: .localized("Name"),
 					initialValue: _temporaryOptions.appName ?? (app.name ?? ""),
 					bindingValue: $_temporaryOptions.appName
@@ -196,6 +215,8 @@ extension SigningView {
 			}
 			_infoCell(.localized("Identifier"), desc: _temporaryOptions.appIdentifier ?? app.identifier) {
 				SigningPropertiesView(
+					ruleKey: app.identifier,
+					rules: \.identifiers,
 					title: .localized("Identifier"),
 					initialValue: _temporaryOptions.appIdentifier ?? (app.identifier ?? ""),
 					bindingValue: $_temporaryOptions.appIdentifier
@@ -221,6 +242,20 @@ extension SigningView {
 					CertificatesCellView(
 						cert: cert
 					)
+				}
+				
+				if let identifier = app.identifier, let uuid = cert.uuid {
+					Toggle(isOn: Binding(
+						get: { _optionsManager.options.certificateUUID(for: identifier) == uuid },
+						set: { isOn in
+							// a signed copy may be using the rule of the original identifier
+							let key = _optionsManager.options.certificates[identifier] != nil ? identifier : _optionsManager.options.identifiers
+								.first { $0.value == identifier && _optionsManager.options.certificates[$0.key] != nil }?.key ?? identifier
+							_optionsManager.options.certificates[key] = isOn ? uuid : nil
+						}
+					)) {
+						Text(verbatim: "이 앱에 항상 이 인증서 사용")
+					}
 				}
 			} else {
 				Text(.localized("No Certificate"))

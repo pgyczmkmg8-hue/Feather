@@ -37,6 +37,9 @@
 | 알림이 다른 화면과 겹쳐 뜨지 못하면 서명·가져오기가 영원히 멈추던 문제 | `Storage+Shared.swift`의 `_askToReplace`, `VerificationWarningView.swift` |
 | 서명 직후 설치 팝업이 두 번 뜨던 문제 (`onAppear`가 두 번 불림) | `InstallPreviewView.swift`의 `_hasStartedInstall` |
 | iPad에서 창을 하나만 사용 (공유로 열 때마다 새 창이 생겨 설치 팝업이 창 수만큼 뜨던 문제) | `Info.plist`의 `UIApplicationSceneManifest`, `project.pbxproj`의 `UIApplicationSceneManifest_Generation` = NO |
+| 서명 화면의 이름·식별자 편집에 "이 앱에 항상 적용"(원본의 자동 교체 규칙에 저장), 재설정해도 규칙 유지, 공백 제거 | `SigningPropertiesView.swift`, `SigningView.swift`의 `_applyRules`, `ConfigurationDictAddView.swift` |
+| 앱(번들 ID)마다 서명 인증서 자동 선택 (서명 화면 토글, 설정 → 서명 옵션 → 인증서, 원격 CLI) | `OptionsManager.swift`의 `certificates`·`certificateUUID`, `SigningView.swift`, `ConfigurationCertificatesView.swift`(신규), `ConfigurationView.swift`, `RemoteControlServer.swift` |
+| 릴리즈 때 최신 IPA 1개만 iCloud Drive `Entertainment/Tech/ipa file/Output`에 보관 (이전 Feather IPA는 삭제) | `tools/export-ipa.sh`(신규), `tools/release-custom.sh` |
 | 소스 가져오기: 결과 누락과 끝나지 않는 로딩 수정 | `SourcesAddView.swift` |
 | 원본 자동 동기화 | GitHub: `.github/workflows/sync_upstream.yml`이 매일 GitHub `main`에 머지한다(GitLab에서는 돌지 않는다). 로컬: `tools/sync-upstream.sh`(GitLab과 GitHub에 push). GitHub가 먼저 머지했다면 `git fetch github && git merge github/main` 한 뒤 양쪽에 push한다 |
 | 우리 릴리즈 | `tools/release-custom.sh` (GitLab에 `glab release create`로 올리고 `custom-repo.json`·`custom-repo-github.json`을 갱신. 이어서 `tools/mirror-github.sh`가 GitHub에 `main`·태그·릴리즈(IPA)를 미러링하며, 실패해도 경고만 한다. 태그 `custom-<버전>`, `v*` 태그는 쓰지 않는다) |

@@ -679,9 +679,12 @@ extension RemoteControlServer {
 				throw Abort(.notFound, reason: "No app with uuid \(uuid)")
 			}
 
-			let index = request.certificate ?? UserDefaults.standard.integer(forKey: "feather.selectedCert")
-			let certificate = Storage.shared.getCertificate(for: index)
 			var options = OptionsManager.shared.options
+			let index = request.certificate ?? UserDefaults.standard.integer(forKey: "feather.selectedCert")
+			let ruled = request.certificate == nil
+				? options.certificateUUID(for: app.identifier).flatMap { uuid in Storage.shared.getAllCertificates().first { $0.uuid == uuid } }
+				: nil
+			let certificate = ruled ?? Storage.shared.getCertificate(for: index)
 
 			// same preparation the signing screen does
 			if

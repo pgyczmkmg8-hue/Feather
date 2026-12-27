@@ -32,6 +32,9 @@ struct ConfigurationView: View {
 				) {
 					Label(.localized("Identifiers"), systemImage: "person.text.rectangle")
 				}
+				NavigationLink(destination: ConfigurationCertificatesView()) {
+					Label(.localized("Certificates"), systemImage: "checkmark.seal")
+				}
 			}footer: {
 				Text(.localized("This allows you to set rules for automatically replacing the Bundle ID/Display Name when signing an app."))
 			}
