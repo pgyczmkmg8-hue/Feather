@@ -14,6 +14,13 @@
       "tintColor": "848ef9",
       "versions": [
         {
+          "version": "3.1.8",
+          "date": "2026-12-29T10:22:02Z",
+          "size": 31587477,
+          "downloadURL": "https://gitlab.com/Yami_Q_Ray/Feather/-/releases/custom-3.1.8/downloads/Feather.ipa",
+          "localizedDescription": "- fix(Navigation): skip the zoom when a screen closes before it is attached\n- fix(Library): stop the signing screen reopening when its app is deleted"
+        },
+        {
           "version": "3.1.7",
           "date": "2026-12-27T05:07:48Z",
           "size": 31587192,
@@ -252,10 +259,10 @@
         "https://github.com/khcrysalis/Feather/blob/v1.x/Images/Sign.png?raw=true",
         "https://github.com/khcrysalis/Feather/blob/v1.x/Images/Store.png?raw=true"
       ],
-      "version": "3.1.7",
-      "versionDate": "2026-12-27T05:07:48Z",
-      "size": 31587192,
-      "downloadURL": "https://gitlab.com/Yami_Q_Ray/Feather/-/releases/custom-3.1.7/downloads/Feather.ipa"
+      "version": "3.1.8",
+      "versionDate": "2026-12-29T10:22:02Z",
+      "size": 31587477,
+      "downloadURL": "https://gitlab.com/Yami_Q_Ray/Feather/-/releases/custom-3.1.8/downloads/Feather.ipa"
     }
   ],
   "news": []
