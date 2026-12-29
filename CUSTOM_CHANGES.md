@@ -63,3 +63,4 @@
 <!-- 날짜 · 합친 원본 커밋 · 충돌 처리 · 릴리즈 -->
 
 - 2026-12-01 · seomin0610 3.0 (`6b314bb`) · 충돌 7개. 원본이 GitHub 토큰·소스 기능을 추가해 우리 `GitHubAuth`·`GitHubTokenView`는 삭제하고 원본 구현에 개조(파일 저장, GitLab, raw 다운로드)만 얹음. 라이브러리 업데이트 확인 버튼은 원본이 없앴지만 유지.
+- 2026-12-29 · seomin0610 `e4ca869`(3.1 이후 수정 2개) · 충돌 2개(`Storage+Shared.swift`, `LibraryView.swift`)는 우리 쪽 유지: `AnyApp.id` 고정은 이미 같은 수정이 있고, 서명 화면은 확대 전환을 계속 쓰지 않음. 확대 전환 팅김 방지(`View+compatNavTransition.swift`)는 원본 것을 받음(뉴스 화면에 적용).
